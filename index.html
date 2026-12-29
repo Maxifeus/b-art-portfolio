@@ -308,7 +308,7 @@
                     </div>
                     <div class="flex items-start gap-4">
                         <div class="w-10 h-10 rounded-xl bg-bart-surface border border-bart-border flex items-center justify-center text-bart-turquoise flex-shrink-0"><i class="fa-solid fa-ruler-combined"></i></div>
-                        <div><h3 class="font-bold text-white">Formaat op maat</h3><p class="text-sm text-gray-400 mt-1">Afgestemd op jouw ruimte en gewenste omlijsting.</p></div>
+                        <div><h3 class="font-bold text-white">Formaat op maat</h3><p class="text-sm text-gray-400 mt-1">Afgestemd op jouw ruimte en optionele omlijsting.</p></div>
                     </div>
                 </div>
             </div>
@@ -338,7 +338,28 @@
         <section id="view-contact" class="page-view">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <h1 class="font-display font-bold text-4xl text-white mb-2">Contact</h1>
-                <p class="text-gray-400 mb-8">Interesse in een kunstwerk, ophaalafspraak of vraag? Stuur een bericht.</p>
+                <p class="text-gray-400 mb-6">Interesse in een kunstwerk, ophaalafspraak of is er iets aan de hand? Neem gerust contact op.</p>
+
+                <div class="bg-bart-card border border-bart-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-bart-surface border border-bart-border flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-bart-turquoise/15 text-bart-turquoise flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">E-mailadres</p>
+                            <p class="text-sm font-bold text-white select-all">b.artorderssystem@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-bart-surface border border-bart-border flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-bart-orange/15 text-bart-orange flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">Telefoon / Contactnummer</p>
+                            <p class="text-sm font-bold text-white select-all">+32 0478726090</p>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="bg-bart-card border border-bart-border rounded-2xl p-6 sm:p-8">
                     <form onsubmit="submitContactForm(event)" class="space-y-5">
@@ -379,18 +400,18 @@
         <section id="view-admin" class="page-view">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
-                <!-- Alleen "Eigenaar login", E-mail en Wachtwoord -->
+                <!-- Eigenaar login (geen vooraf ingevuld e-mailadres) -->
                 <div id="admin-login-panel" class="max-w-md mx-auto bg-bart-card border border-bart-border rounded-2xl p-8">
                     <h1 class="font-display font-bold text-2xl text-white mb-6 text-center">Eigenaar login</h1>
 
-                    <form onsubmit="loginAdmin(event)" class="space-y-4">
+                    <form onsubmit="loginAdmin(event)" class="space-y-4" autocomplete="off">
                         <div>
                             <label for="admin-email" class="block text-xs font-semibold text-gray-300 mb-1.5">E-mail</label>
-                            <input type="email" id="admin-email" value="mfeusels11@gmail.com" required class="w-full px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
+                            <input type="email" id="admin-email" value="" autocomplete="off" required placeholder="Vul e-mailadres in" class="w-full px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bart-turquoise">
                         </div>
                         <div>
                             <label for="admin-password" class="block text-xs font-semibold text-gray-300 mb-1.5">Wachtwoord</label>
-                            <input type="password" id="admin-password" required class="w-full px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
+                            <input type="password" id="admin-password" autocomplete="new-password" required placeholder="Vul wachtwoord in" class="w-full px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bart-turquoise">
                         </div>
                         <button type="submit" id="admin-login-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold text-sm hover:opacity-95 transition-opacity">
                             Inloggen
@@ -399,7 +420,7 @@
                     <p id="admin-login-error" class="hidden text-xs text-bart-red mt-3 text-center"></p>
                 </div>
 
-                <!-- Beheeromgeving (alleen zichtbaar voor ingelogde mfeusels11@gmail.com) -->
+                <!-- Beheeromgeving (alleen zichtbaar voor ingelogde eigenaar) -->
                 <div id="admin-dashboard-panel" class="hidden">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-bart-border pb-6 mb-8">
                         <div>
@@ -409,7 +430,7 @@
                                     0 nieuwe meldingen
                                 </span>
                             </div>
-                            <p class="text-sm text-gray-400 mt-1">Ingelogd als <strong id="admin-active-email" class="text-white">mfeusels11@gmail.com</strong>.</p>
+                            <p class="text-sm text-gray-400 mt-1">Ingelogd als <strong id="admin-active-email" class="text-white"></strong>.</p>
                         </div>
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="navigate('galerij')" class="px-4 py-2.5 rounded-xl bg-bart-card border border-bart-border text-white font-bold text-xs hover:border-bart-orange transition-colors">
@@ -418,6 +439,25 @@
                             <button type="button" onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-gray-300 font-semibold text-xs hover:text-bart-red transition-colors">
                                 Uitloggen
                             </button>
+                        </div>
+                    </div>
+
+                    <!-- Kaderprijs instellen -->
+                    <div class="bg-bart-card border border-bart-turquoise/40 rounded-2xl p-6 mb-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-border-all text-bart-turquoise"></i>
+                                    Prijs voor een kader
+                                </h2>
+                                <p class="text-xs text-gray-400 mt-1">
+                                    Bepaal hier hoeveel een optioneel kader kost. Kopers kiezen zelf of ze een kader toevoegen of niet.
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-gray-300 font-semibold">€</span>
+                                <input type="number" id="admin-frame-price-input" min="0" step="0.01" value="15.00" onchange="updateFramePriceAdmin(this.value)" class="w-28 px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm font-bold text-white focus:outline-none focus:border-bart-turquoise">
+                            </div>
                         </div>
                     </div>
 
@@ -503,8 +543,12 @@
                             </select>
                             <input type="text" id="new-dimensions" placeholder="Afmetingen (bijv. 50 x 70 cm)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
                             <input type="text" id="new-technique" placeholder="Techniek (bijv. Airbrush & Stencil)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <input type="text" id="new-description" placeholder="Beschrijving (optioneel)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white sm:col-span-2">
-                            <input type="file" id="new-photo-file" accept="image/*" class="px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold">
+                            <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 cursor-pointer">
+                                <input type="checkbox" id="new-has-frame" class="rounded accent-bart-orange">
+                                <span>Kader inbegrepen (optioneel)</span>
+                            </label>
+                            <input type="text" id="new-description" placeholder="Beschrijving (optioneel)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                            <input type="file" id="new-photo-file" accept="image/*" class="px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold sm:col-span-2 lg:col-span-3">
                             <button type="submit" class="px-6 py-2.5 rounded-xl bg-bart-orange text-white font-bold text-sm hover:opacity-90 transition-opacity">
                                 Toevoegen
                             </button>
@@ -523,7 +567,9 @@
                 <span class="font-display font-bold italic text-white text-lg">B-art</span>
                 <span class="ml-2 text-xs">• Handgespoten. Eigenzinnig. Uniek.</span>
             </div>
-            <div class="flex items-center gap-6">
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs">
+                <a href="mailto:b.artorderssystem@gmail.com" class="hover:text-white transition-colors">b.artorderssystem@gmail.com</a>
+                <a href="tel:+320478726090" class="hover:text-white transition-colors">+32 0478726090</a>
                 <button type="button" onclick="navigate('galerij')" class="hover:text-white transition-colors">Galerij</button>
                 <button type="button" onclick="navigate('contact')" class="hover:text-white transition-colors">Contact</button>
             </div>
@@ -551,7 +597,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs text-gray-400 mb-1">Prijs (€) *</label>
+                        <label class="block text-xs text-gray-400 mb-1">Prijs kunstwerk (€) *</label>
                         <input type="number" id="edit-art-price" min="0" step="0.01" required class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
                     </div>
                     <div>
@@ -573,10 +619,10 @@
                         <input type="text" id="edit-art-technique" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs text-gray-400 mb-1">Kader / Inlijsting</label>
-                    <input type="text" id="edit-art-frame" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                </div>
+                <label class="flex items-center gap-2.5 text-sm text-gray-200 cursor-pointer">
+                    <input type="checkbox" id="edit-art-has-frame" class="rounded accent-bart-orange">
+                    <span>Kader toevoegen (optioneel)</span>
+                </label>
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Beschrijving</label>
                     <textarea id="edit-art-description" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white"></textarea>
@@ -601,14 +647,15 @@
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JZuFIuylrbS8aB1NMS9RIw_DXj2VJdi";
         const OWNER_EMAIL = "mfeusels11@gmail.com";
         const ORDER_MAIL_SENDER = "b.artorderssystem@gmail.com";
+        const CONTACT_PHONE = "+32 0478726090";
         const STORAGE_BUCKET = "artworks";
-        const PAYCONIQ_SETTING_KEY = "payconiq_qr_url";
+        const FRAME_PRICE_SETTING_KEY = "frame_price_euro";
         const FIXED_DEPOSIT_EURO = 5;
 
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let currentUser = null;
         let adminOrders = [];
-        let payconiqQrUrl = localStorage.getItem('bart_payconiq_qr_2026') || '';
+        let framePriceEuro = Number(localStorage.getItem('bart_frame_price_2026')) || 15;
 
         function isOwnerSignedIn() {
             return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
@@ -623,6 +670,12 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function getArtworkEffectivePrice(art, frameOverride = null) {
+            const base = Math.max(0, Number(art?.price) || 0);
+            const wantsFrame = frameOverride !== null ? Boolean(frameOverride) : Boolean(art?.hasFrame);
+            return Number((base + (wantsFrame ? framePriceEuro : 0)).toFixed(2));
+        }
+
         function calculateDepositSplit(totalPrice) {
             const total = Math.max(0, Number(totalPrice) || 0);
             const deposit = Number(Math.min(FIXED_DEPOSIT_EURO, total).toFixed(2));
@@ -634,79 +687,54 @@
             return Number(amount || 0).toFixed(2);
         }
 
-        function renderPayconiqPreview() {
-            const previewEl = document.getElementById('admin-payconiq-preview');
-            const removeBtn = document.getElementById('payconiq-remove-btn');
-            if (!previewEl) return;
-
-            if (payconiqQrUrl) {
-                previewEl.innerHTML = `<img src="${escapeHtml(payconiqQrUrl)}" alt="Payconiq QR-code" class="w-full h-full object-contain p-1.5 bg-white rounded-xl">`;
-                if (removeBtn) removeBtn.classList.remove('hidden');
-            } else {
-                previewEl.innerHTML = `<span class="text-[11px] text-gray-500 text-center px-2">Geen Payconiq QR ingesteld</span>`;
-                if (removeBtn) removeBtn.classList.add('hidden');
-            }
+        function syncFramePriceInput() {
+            const inp = document.getElementById('admin-frame-price-input');
+            if (inp) inp.value = formatEuro(framePriceEuro);
         }
 
-        async function loadPayconiqQrSetting() {
+        async function loadFramePriceSetting() {
             try {
                 const { data, error } = await sbClient
                     .from('studio_settings')
                     .select('value')
-                    .eq('key', PAYCONIQ_SETTING_KEY)
+                    .eq('key', FRAME_PRICE_SETTING_KEY)
                     .maybeSingle();
 
-                if (!error && data && data.value) {
-                    payconiqQrUrl = data.value;
-                    localStorage.setItem('bart_payconiq_qr_2026', payconiqQrUrl);
+                if (!error && data && data.value !== null && data.value !== undefined && data.value !== '') {
+                    const parsed = Number(data.value);
+                    if (!Number.isNaN(parsed) && parsed >= 0) {
+                        framePriceEuro = parsed;
+                        localStorage.setItem('bart_frame_price_2026', String(framePriceEuro));
+                    }
                 }
             } catch (e) {
-                // Gebruik lokale fallback
+                // Gebruik lokale waarde
             }
-            renderPayconiqPreview();
+            syncFramePriceInput();
+        }
+
+        async function updateFramePriceAdmin(val) {
+            if (!isOwnerSignedIn()) return;
+            const nextVal = Math.max(0, Number(val) || 0);
+            framePriceEuro = nextVal;
+            localStorage.setItem('bart_frame_price_2026', String(framePriceEuro));
+            syncFramePriceInput();
+
+            try {
+                await sbClient
+                    .from('studio_settings')
+                    .upsert([{ key: FRAME_PRICE_SETTING_KEY, value: String(nextVal), updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            } catch (e) {
+                // Lokale waarde blijft bewaard
+            }
+
+            renderHome();
+            renderGallery();
+            renderAdmin();
             if (document.getElementById('view-winkelwagen')?.classList.contains('active')) {
                 renderCart();
             }
-        }
-
-        async function uploadPayconiqQr(event) {
-            if (!isOwnerSignedIn()) return;
-            const file = event.target.files?.[0];
-            if (!file) return;
-
-            try {
-                const publicUrl = await uploadFileToStorage(file);
-                payconiqQrUrl = publicUrl;
-                localStorage.setItem('bart_payconiq_qr_2026', publicUrl);
-
-                try {
-                    await sbClient
-                        .from('studio_settings')
-                        .upsert([{ key: PAYCONIQ_SETTING_KEY, value: publicUrl, updated_at: new Date().toISOString() }], { onConflict: 'key' });
-                } catch (dbErr) {
-                    // Lokale opslag blijft behouden
-                }
-
-                renderPayconiqPreview();
-                showToast('Payconiq QR-code opgeslagen!', 'fa-qrcode');
-            } catch (err) {
-                showToast('Uploaden van Payconiq QR-code mislukt.', 'fa-triangle-exclamation');
-            } finally {
-                event.target.value = '';
-            }
-        }
-
-        async function removePayconiqQr() {
-            if (!isOwnerSignedIn()) return;
-            payconiqQrUrl = '';
-            localStorage.removeItem('bart_payconiq_qr_2026');
-            try {
-                await sbClient.from('studio_settings').delete().eq('key', PAYCONIQ_SETTING_KEY);
-            } catch (e) {
-                // Negeer fout
-            }
-            renderPayconiqPreview();
-            showToast('Payconiq QR-code verwijderd.', 'fa-trash');
+            showToast(`Kaderprijs ingesteld op €${formatEuro(framePriceEuro)}.`, 'fa-border-all');
         }
 
         function getArtworkSVG(type) {
@@ -824,11 +852,21 @@
         let artworks = [];
         let cart = [];
         try {
-            cart = JSON.parse(localStorage.getItem('bart_cart_2026') || '[]');
+            const rawCart = JSON.parse(localStorage.getItem('bart_cart_2026') || '[]');
+            cart = (Array.isArray(rawCart) ? rawCart : []).map(entry => {
+                if (typeof entry === 'string' || typeof entry === 'number') {
+                    return { id: String(entry), hasFrame: false };
+                }
+                return { id: String(entry.id), hasFrame: Boolean(entry.hasFrame) };
+            });
         } catch (e) {
             cart = [];
         }
         let currentCategory = 'Alle';
+
+        function saveCartStorage() {
+            localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+        }
 
         async function loadArtworksFromSupabase() {
             const { data, error } = await sbClient
@@ -840,25 +878,31 @@
                 showToast('Kon kunstwerken niet laden uit Supabase.', 'fa-triangle-exclamation');
                 artworks = [];
             } else {
-                artworks = (data || []).map(row => ({
-                    id: row.id,
-                    title: row.title,
-                    category: inferCategory(row.title),
-                    svgType: inferSvgType(row.title),
-                    description: row.description || 'Origineel handgespoten B-art kunstwerk.',
-                    dimensions: row.dimensions || '50 x 70 cm',
-                    technique: row.technique || 'Airbrush',
-                    material: row.material || '',
-                    frame: row.frame_info || 'Zwarte galerielijst',
-                    price: Number(row.price) || 0,
-                    status: row.status || 'Beschikbaar',
-                    image: row.image_url || ''
-                }));
+                artworks = (data || []).map(row => {
+                    const hasFrameVal = row.has_frame !== undefined && row.has_frame !== null
+                        ? Boolean(row.has_frame)
+                        : Boolean(row.frame_info && !String(row.frame_info).toLowerCase().includes('geen kader'));
+                    return {
+                        id: row.id,
+                        title: row.title,
+                        category: inferCategory(row.title),
+                        svgType: inferSvgType(row.title),
+                        description: row.description || 'Origineel handgespoten B-art kunstwerk.',
+                        dimensions: row.dimensions || '50 x 70 cm',
+                        technique: row.technique || 'Airbrush',
+                        material: row.material || '',
+                        hasFrame: hasFrameVal,
+                        frame: hasFrameVal ? `Kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader',
+                        price: Number(row.price) || 0,
+                        status: row.status || 'Beschikbaar',
+                        image: row.image_url || ''
+                    };
+                });
                 const availableIds = new Set(artworks.filter(a => a.status === 'Beschikbaar').map(a => String(a.id)));
-                const filteredCart = cart.map(String).filter(id => availableIds.has(id));
+                const filteredCart = cart.filter(item => availableIds.has(String(item.id)));
                 if (filteredCart.length !== cart.length) {
                     cart = filteredCart;
-                    localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+                    saveCartStorage();
                 }
             }
             renderHome();
@@ -922,7 +966,8 @@
 
         function createCardHTML(art) {
             const badge = getStatusBadge(art.status);
-            const split = calculateDepositSplit(art.price);
+            const effectivePrice = getArtworkEffectivePrice(art);
+            const split = calculateDepositSplit(effectivePrice);
             return `
                 <div class="artwork-card flex flex-col">
                     <div class="gallery-frame bg-[#111114] p-2.5 rounded-xl border-[6px] border-[#1c1c22] cursor-pointer relative overflow-hidden" onclick="openArtworkModal('${art.id}')">
@@ -935,9 +980,9 @@
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <h3 class="font-display font-bold text-base text-white cursor-pointer hover:text-bart-orange transition-colors" onclick="openArtworkModal('${art.id}')">${escapeHtml(art.title)}</h3>
-                                <p class="text-[11px] text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)}</p>
+                                <p class="text-[11px] text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)}${art.hasFrame ? ' • Met kader' : ''}</p>
                             </div>
-                            <span class="font-display font-bold text-base text-white">€${formatEuro(art.price)}</span>
+                            <span class="font-display font-bold text-base text-white">€${formatEuro(effectivePrice)}</span>
                         </div>
                         <p class="text-[11px] text-gray-400 mt-1">Bevestiging &amp; €${formatEuro(split.deposit)} aanbetaling via mail • Rest plaatselijk bij ophalen</p>
                         <div class="mt-3 pt-2.5 border-t border-bart-border/60 flex items-center justify-between">
@@ -1010,8 +1055,8 @@
                 return matchCat && matchStatus && matchSearch;
             });
 
-            if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-            if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+            if (sort === 'price-asc') list.sort((a, b) => getArtworkEffectivePrice(a) - getArtworkEffectivePrice(b));
+            if (sort === 'price-desc') list.sort((a, b) => getArtworkEffectivePrice(b) - getArtworkEffectivePrice(a));
 
             const grid = document.getElementById('gallery-grid');
             const empty = document.getElementById('gallery-empty');
@@ -1028,7 +1073,10 @@
             const art = artworks.find(a => String(a.id) === String(id));
             if (!art) return;
             const badge = getStatusBadge(art.status);
-            const split = calculateDepositSplit(art.price);
+            const initialFrame = Boolean(art.hasFrame);
+            const effectivePrice = getArtworkEffectivePrice(art, initialFrame);
+            const split = calculateDepositSplit(effectivePrice);
+
             document.getElementById('artwork-modal-content').innerHTML = `
                 <div class="grid md:grid-cols-2">
                     <div class="bg-[#0e0e11] p-6 sm:p-8 flex items-center justify-center relative">
@@ -1044,21 +1092,32 @@
                         <div>
                             <span class="text-xs font-bold uppercase tracking-widest text-bart-turquoise">${escapeHtml(art.category)} Serie</span>
                             <h2 class="font-display font-bold text-3xl text-white mt-1">${escapeHtml(art.title)}</h2>
-                            <p class="font-display font-bold text-2xl text-bart-orange mt-2">€${formatEuro(art.price)}</p>
-                            <p class="text-xs text-gray-300 mt-1">
+                            <p id="modal-effective-price" class="font-display font-bold text-2xl text-bart-orange mt-2">€${formatEuro(effectivePrice)}</p>
+                            <p id="modal-payment-note" class="text-xs text-gray-300 mt-1">
                                 Na bestelling ontvang je een mail van <strong>${escapeHtml(ORDER_MAIL_SENDER)}</strong> om te bevestigen, meer info te krijgen en daar <strong>€${formatEuro(split.deposit)}</strong> aanbetaling te betalen • Rest plaatselijk bij ophalen: <strong>€${formatEuro(split.remaining)}</strong> (geen verzending)
                             </p>
                             <p class="text-gray-300 text-sm leading-relaxed mt-4">${escapeHtml(art.description)}</p>
+
+                            ${art.status === 'Beschikbaar' ? `
+                                <label class="mt-4 flex items-center justify-between p-3 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
+                                    <span class="flex items-center gap-2.5 text-xs font-semibold text-white">
+                                        <input type="checkbox" id="modal-frame-checkbox" ${initialFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-orange">
+                                        <span>Kader toevoegen (+€${formatEuro(framePriceEuro)})</span>
+                                    </span>
+                                    <span class="text-xs text-gray-400">Optioneel</span>
+                                </label>
+                            ` : ''}
+
                             <div class="mt-6 space-y-2 text-sm border-t border-bart-border pt-4">
                                 <div class="flex justify-between"><span class="text-gray-400">Afmetingen</span><span class="text-white font-medium">${escapeHtml(art.dimensions)}</span></div>
                                 <div class="flex justify-between"><span class="text-gray-400">Techniek</span><span class="text-white font-medium">${escapeHtml(art.technique)}</span></div>
-                                <div class="flex justify-between"><span class="text-gray-400">Kader</span><span class="text-white font-medium">${escapeHtml(art.frame)}</span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Kader</span><span id="modal-frame-label" class="text-white font-medium">${initialFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader'}</span></div>
                                 <div class="flex justify-between"><span class="text-gray-400">Levering</span><span class="text-bart-turquoise font-medium">Ophalen (geen verzending)</span></div>
                             </div>
                         </div>
                         <div class="mt-8 space-y-3">
                             ${art.status === 'Beschikbaar'
-                                ? `<button type="button" onclick="addToCart('${art.id}'); closeArtworkModal();" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold hover:opacity-95 transition-opacity">In winkelwagen (ophalen)</button>`
+                                ? `<button type="button" onclick="addModalSelectionToCart('${art.id}')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold hover:opacity-95 transition-opacity">In winkelwagen (ophalen)</button>`
                                 : `<button type="button" disabled class="w-full py-3.5 rounded-xl bg-bart-surface border border-bart-border text-gray-500 font-bold cursor-not-allowed">Niet beschikbaar (${badge.text})</button>`
                             }
                         </div>
@@ -1066,6 +1125,30 @@
                 </div>
             `;
             document.getElementById('artwork-modal').classList.remove('hidden');
+        }
+
+        function updateModalFramePreview(id) {
+            const art = artworks.find(a => String(a.id) === String(id));
+            if (!art) return;
+            const wantsFrame = Boolean(document.getElementById('modal-frame-checkbox')?.checked);
+            const effectivePrice = getArtworkEffectivePrice(art, wantsFrame);
+            const split = calculateDepositSplit(effectivePrice);
+
+            const priceEl = document.getElementById('modal-effective-price');
+            const noteEl = document.getElementById('modal-payment-note');
+            const frameEl = document.getElementById('modal-frame-label');
+
+            if (priceEl) priceEl.textContent = `€${formatEuro(effectivePrice)}`;
+            if (frameEl) frameEl.textContent = wantsFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader';
+            if (noteEl) {
+                noteEl.innerHTML = `Na bestelling ontvang je een mail van <strong>${escapeHtml(ORDER_MAIL_SENDER)}</strong> om te bevestigen, meer info te krijgen en daar <strong>€${formatEuro(split.deposit)}</strong> aanbetaling te betalen • Rest plaatselijk bij ophalen: <strong>€${formatEuro(split.remaining)}</strong> (geen verzending)`;
+            }
+        }
+
+        function addModalSelectionToCart(id) {
+            const wantsFrame = Boolean(document.getElementById('modal-frame-checkbox')?.checked);
+            addToCart(id, wantsFrame);
+            closeArtworkModal();
         }
 
         function closeArtworkModal() {
@@ -1078,23 +1161,34 @@
             badge.classList.toggle('hidden', cart.length === 0);
         }
 
-        function addToCart(id) {
+        function addToCart(id, hasFrame = false) {
             const strId = String(id);
             const art = artworks.find(a => String(a.id) === strId);
             if (!art || art.status !== 'Beschikbaar') return;
-            if (cart.map(String).includes(strId)) {
-                showToast('Dit unieke werk zit al in je winkelwagen.', 'fa-circle-info');
+            const existing = cart.find(x => String(x.id) === strId);
+            if (existing) {
+                existing.hasFrame = Boolean(hasFrame);
+                saveCartStorage();
+                showToast(`Kaderkeuze bijgewerkt voor "${art.title}".`, 'fa-circle-info');
                 return;
             }
-            cart.push(strId);
-            localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+            cart.push({ id: strId, hasFrame: Boolean(hasFrame) });
+            saveCartStorage();
             updateCartBadge();
             showToast(`"${art.title}" toegevoegd aan winkelwagen!`, 'fa-bag-shopping');
         }
 
+        function toggleCartItemFrame(id) {
+            const item = cart.find(x => String(x.id) === String(id));
+            if (!item) return;
+            item.hasFrame = !item.hasFrame;
+            saveCartStorage();
+            renderCart();
+        }
+
         function removeFromCart(id) {
-            cart = cart.filter(x => String(x) !== String(id));
-            localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+            cart = cart.filter(x => String(x.id) !== String(id));
+            saveCartStorage();
             updateCartBadge();
             renderCart();
         }
@@ -1111,23 +1205,36 @@
                 `;
                 return;
             }
-            const items = cart.map(id => artworks.find(a => String(a.id) === String(id) && a.status === 'Beschikbaar')).filter(Boolean);
-            const total = items.reduce((s, i) => s + Number(i.price), 0);
+
+            const entries = cart
+                .map(c => {
+                    const art = artworks.find(a => String(a.id) === String(c.id) && a.status === 'Beschikbaar');
+                    if (!art) return null;
+                    return { art, hasFrame: Boolean(c.hasFrame) };
+                })
+                .filter(Boolean);
+
+            const total = entries.reduce((s, e) => s + getArtworkEffectivePrice(e.art, e.hasFrame), 0);
             const split = calculateDepositSplit(total);
 
             container.innerHTML = `
                 <div class="lg:col-span-7 space-y-4">
-                    ${items.map(item => {
-                        const itemSplit = calculateDepositSplit(item.price);
+                    ${entries.map(({ art, hasFrame }) => {
+                        const itemPrice = getArtworkEffectivePrice(art, hasFrame);
+                        const itemSplit = calculateDepositSplit(itemPrice);
                         return `
                             <div class="bg-bart-card border border-bart-border rounded-2xl p-4 flex items-center gap-4">
-                                <div class="w-16 h-20 rounded-lg overflow-hidden bg-bart-surface flex-shrink-0">${getArtworkVisual(item)}</div>
-                                <div class="flex-grow">
-                                    <h3 class="font-display font-bold text-white">${escapeHtml(item.title)}</h3>
-                                    <p class="text-xs text-gray-400">${escapeHtml(item.category)} • ${escapeHtml(item.dimensions)} • Ophalen</p>
-                                    <p class="font-bold text-bart-orange mt-1">€${formatEuro(item.price)} <span class="text-xs font-normal text-gray-400">(€${formatEuro(itemSplit.deposit)} aanbetaling via mail • rest €${formatEuro(itemSplit.remaining)} plaatselijk bij ophalen)</span></p>
+                                <div class="w-16 h-20 rounded-lg overflow-hidden bg-bart-surface flex-shrink-0">${getArtworkVisual(art)}</div>
+                                <div class="flex-grow space-y-1">
+                                    <h3 class="font-display font-bold text-white">${escapeHtml(art.title)}</h3>
+                                    <p class="text-xs text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)} • Ophalen</p>
+                                    <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-0.5">
+                                        <input type="checkbox" ${hasFrame ? 'checked' : ''} onchange="toggleCartItemFrame('${art.id}')" class="rounded accent-bart-orange">
+                                        <span>Kader toevoegen (+€${formatEuro(framePriceEuro)})</span>
+                                    </label>
+                                    <p class="font-bold text-bart-orange mt-1">€${formatEuro(itemPrice)} <span class="text-xs font-normal text-gray-400">(€${formatEuro(itemSplit.deposit)} aanbetaling via mail • rest €${formatEuro(itemSplit.remaining)} plaatselijk bij ophalen)</span></p>
                                 </div>
-                                <button type="button" onclick="removeFromCart('${item.id}')" class="p-2 text-gray-400 hover:text-bart-red" title="Verwijderen"><i class="fa-solid fa-trash"></i></button>
+                                <button type="button" onclick="removeFromCart('${art.id}')" class="p-2 text-gray-400 hover:text-bart-red" title="Verwijderen"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         `;
                     }).join('')}
@@ -1175,8 +1282,15 @@
                 return;
             }
 
-            const items = cart.map(id => artworks.find(a => String(a.id) === String(id))).filter(Boolean);
-            if (items.length === 0) {
+            const entries = cart
+                .map(c => {
+                    const art = artworks.find(a => String(a.id) === String(c.id));
+                    if (!art) return null;
+                    return { art, hasFrame: Boolean(c.hasFrame) };
+                })
+                .filter(Boolean);
+
+            if (entries.length === 0) {
                 showToast('Geen beschikbare kunstwerken in winkelwagen.', 'fa-triangle-exclamation');
                 return;
             }
@@ -1184,11 +1298,12 @@
             if (btn) btn.disabled = true;
 
             try {
-                for (const item of items) {
-                    const split = calculateDepositSplit(item.price);
+                for (const { art, hasFrame } of entries) {
+                    const effectivePrice = getArtworkEffectivePrice(art, hasFrame);
+                    const split = calculateDepositSplit(effectivePrice);
                     const { error: orderErr } = await sbClient.from('orders').insert([{
-                        artwork_id: item.id,
-                        artwork_title: item.title,
+                        artwork_id: art.id,
+                        artwork_title: hasFrame ? `${art.title} (+ kader)` : art.title,
                         customer_name: customerName,
                         customer_email: customerEmail,
                         pickup_only: true,
@@ -1201,7 +1316,7 @@
                     }]);
                     if (orderErr) throw orderErr;
 
-                    const localArt = artworks.find(a => String(a.id) === String(item.id));
+                    const localArt = artworks.find(a => String(a.id) === String(art.id));
                     if (localArt) {
                         localArt.status = 'Gereserveerd';
                     }
@@ -1209,7 +1324,7 @@
                     const { error: artErr } = await sbClient
                         .from('artworks')
                         .update({ status: 'Gereserveerd' })
-                        .eq('id', item.id);
+                        .eq('id', art.id);
 
                     if (artErr) {
                         console.warn('Kon artworks.status in Supabase niet bijwerken:', artErr.message);
@@ -1217,7 +1332,7 @@
                 }
 
                 cart = [];
-                localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+                saveCartStorage();
                 updateCartBadge();
                 renderHome();
                 renderGallery();
@@ -1404,6 +1519,10 @@
         async function logoutAdmin() {
             await sbClient.auth.signOut();
             currentUser = null;
+            const emailInp = document.getElementById('admin-email');
+            const passInp = document.getElementById('admin-password');
+            if (emailInp) emailInp.value = '';
+            if (passInp) passInp.value = '';
             updateAdminVisibility();
             showToast('Uitgelogd.', 'fa-lock');
         }
@@ -1416,7 +1535,7 @@
                 loginPanel.classList.add('hidden');
                 dashPanel.classList.remove('hidden');
                 document.getElementById('admin-active-email').textContent = currentUser.email;
-                renderPayconiqPreview();
+                syncFramePriceInput();
                 renderAdmin();
                 loadOrdersAdmin();
             } else {
@@ -1434,14 +1553,15 @@
             document.getElementById('stat-sold').textContent = artworks.filter(a => a.status === 'Verkocht').length;
 
             document.getElementById('admin-artworks-table').innerHTML = artworks.map(art => {
-                const split = calculateDepositSplit(art.price);
+                const effectivePrice = getArtworkEffectivePrice(art);
+                const split = calculateDepositSplit(effectivePrice);
                 return `
                 <tr class="hover:bg-bart-surface/50 transition-colors">
                     <td class="px-5 py-3.5 flex items-center gap-3">
                         <div class="w-10 h-12 rounded bg-bart-surface overflow-hidden flex-shrink-0 border border-bart-border">${getArtworkVisual(art)}</div>
                         <div>
                             <span class="font-bold text-white block">${escapeHtml(art.title)}</span>
-                            <span class="text-[11px] text-gray-400">Aanbetaling: €${formatEuro(split.deposit)} • Rest plaatselijk: €${formatEuro(split.remaining)}</span>
+                            <span class="text-[11px] text-gray-400">${art.hasFrame ? `Met kader (€${formatEuro(effectivePrice)})` : 'Zonder kader'} • Aanbetaling: €${formatEuro(split.deposit)} • Rest plaatselijk: €${formatEuro(split.remaining)}</span>
                         </div>
                     </td>
                     <td class="px-5 py-3.5 text-gray-400">${escapeHtml(art.category)}</td>
@@ -1487,7 +1607,7 @@
             document.getElementById('edit-art-status').value = art.status;
             document.getElementById('edit-art-dimensions').value = art.dimensions;
             document.getElementById('edit-art-technique').value = art.technique;
-            document.getElementById('edit-art-frame').value = art.frame;
+            document.getElementById('edit-art-has-frame').checked = Boolean(art.hasFrame);
             document.getElementById('edit-art-description').value = art.description;
             document.getElementById('edit-artwork-modal').classList.remove('hidden');
         }
@@ -1501,13 +1621,14 @@
             if (!isOwnerSignedIn()) return;
             const id = document.getElementById('edit-art-id').value;
             const newStatus = document.getElementById('edit-art-status').value;
+            const hasFrame = Boolean(document.getElementById('edit-art-has-frame')?.checked);
             const payload = {
                 title: document.getElementById('edit-art-title').value.trim(),
                 price: Math.max(0, Number(document.getElementById('edit-art-price').value) || 0),
                 status: newStatus,
                 dimensions: document.getElementById('edit-art-dimensions').value.trim() || '50 x 70 cm',
                 technique: document.getElementById('edit-art-technique').value.trim() || 'Airbrush',
-                frame_info: document.getElementById('edit-art-frame').value.trim() || 'Zwarte galerielijst',
+                frame_info: hasFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader',
                 description: document.getElementById('edit-art-description').value.trim()
             };
 
@@ -1518,8 +1639,8 @@
             }
 
             if (newStatus !== 'Beschikbaar') {
-                cart = cart.filter(c => String(c) !== String(id));
-                localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+                cart = cart.filter(c => String(c.id) !== String(id));
+                saveCartStorage();
             }
 
             closeEditArtworkModal();
@@ -1556,8 +1677,8 @@
                 return;
             }
             if (newStatus !== 'Beschikbaar') {
-                cart = cart.filter(c => String(c) !== String(id));
-                localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+                cart = cart.filter(c => String(c.id) !== String(id));
+                saveCartStorage();
             }
             await loadArtworksFromSupabase();
             showToast(`Status bijgewerkt naar "${newStatus}".`, 'fa-check-circle');
@@ -1587,11 +1708,13 @@
                 if (fileInput && fileInput.files[0]) {
                     imageUrl = await uploadFileToStorage(fileInput.files[0]);
                 }
+                const hasFrame = Boolean(document.getElementById('new-has-frame')?.checked);
                 const descValue = (document.getElementById('new-description')?.value || '').trim();
                 const payload = {
                     title: document.getElementById('new-title').value.trim(),
                     dimensions: document.getElementById('new-dimensions').value.trim() || '50 x 70 cm',
                     technique: document.getElementById('new-technique').value.trim() || 'Airbrush',
+                    frame_info: hasFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader',
                     price: Math.max(0, Number(document.getElementById('new-price').value) || 0),
                     status: document.getElementById('new-status').value,
                     image_url: imageUrl
@@ -1616,8 +1739,8 @@
                 showToast('Verwijderen mislukt.', 'fa-triangle-exclamation');
                 return;
             }
-            cart = cart.filter(c => String(c) !== String(id));
-            localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+            cart = cart.filter(c => String(c.id) !== String(id));
+            saveCartStorage();
             await loadArtworksFromSupabase();
             showToast('Kunstwerk verwijderd.', 'fa-trash');
         }
@@ -1625,7 +1748,7 @@
         function submitContactForm(e) {
             e.preventDefault();
             e.target.reset();
-            showToast('Bericht verzonden!', 'fa-paper-plane');
+            showToast(`Bericht verzonden! Je kunt ook mailen naar ${ORDER_MAIL_SENDER} of bellen naar ${CONTACT_PHONE}.`, 'fa-paper-plane');
         }
 
         function showToast(msg, icon = 'fa-check-circle') {
@@ -1640,7 +1763,7 @@
         window.onload = async function() {
             const { data } = await sbClient.auth.getSession();
             currentUser = data?.session?.user || null;
-            await loadPayconiqQrSetting();
+            await loadFramePriceSetting();
             await loadArtworksFromSupabase();
             updateAdminVisibility();
         };

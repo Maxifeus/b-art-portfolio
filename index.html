@@ -617,7 +617,7 @@
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <span class="text-gray-300 font-semibold">€</span>
-                                    <input type="number" id="admin-frame-price-input" min="0" step="0.01" value="15.00" onchange="updateFramePriceAdmin(this.value)" class="w-28 px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm font-bold text-white focus:outline-none focus:border-bart-turquoise">
+                                    <input type="number" id="admin-frame-price-input" min="0" step="0.01" value="15.00" oninput="updateFramePriceAdmin(this.value)" onchange="updateFramePriceAdmin(this.value)" class="w-28 px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm font-bold text-white focus:outline-none focus:border-bart-turquoise">
                                 </div>
                             </div>
                         </div>
@@ -743,10 +743,14 @@
                         <input type="text" id="edit-art-technique" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
                     </div>
                 </div>
-                <label class="flex items-center gap-2.5 text-sm text-gray-200 cursor-pointer">
-                    <input type="checkbox" id="edit-art-has-frame" class="rounded accent-bart-turquoise">
-                    <span>Kader toevoegen (optioneel)</span>
-                </label>
+<div>
+    <label for="edit-art-frame-mode" class="block text-xs text-gray-400 mb-1">Kaderoptie</label>
+    <select id="edit-art-frame-mode" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+        <option value="choice">Te kiezen (koper kiest wel of geen kader)</option>
+        <option value="with_frame">Met kader</option>
+        <option value="without_frame">Zonder kader</option>
+    </select>
+</div>
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Beschrijving</label>
                     <textarea id="edit-art-description" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white"></textarea>
@@ -778,6 +782,7 @@
         const PROMOS_SETTING_KEY = "promos_list";
         const SOCIALS_SETTING_KEY = "socials_list";
         const LOGO_URL_SETTING_KEY = "logo_image_url";
+        const LOCAL_ORDERS_KEY = "bart_orders_2026";
 
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let currentUser = null;
@@ -788,6 +793,7 @@
         let promos = JSON.parse(localStorage.getItem('bart_promos_2026') || '[]');
         let socials = JSON.parse(localStorage.getItem('bart_socials_2026') || '[]');
         let customLogoUrl = localStorage.getItem('bart_logo_url_2026') || '';
+        let supabaseOrdersAvailable = null;
 
         function isOwnerSignedIn() {
             return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
@@ -804,6 +810,19 @@
 
         function formatEuro(amount) {
             return Number(amount || 0).toFixed(2);
+        }
+
+        function readLocalOrders() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || '[]');
+                return Array.isArray(raw) ? raw : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeLocalOrders(list) {
+            localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(Array.isArray(list) ? list : []));
         }
 
         function getBrandLogoHTML() {
@@ -1004,16 +1023,69 @@
             return Number(Math.max(0, base - val).toFixed(2));
         }
 
-        function getArtworkEffectivePrice(art, frameOverride = null) {
-            const base = Math.max(0, Number(art?.price) || 0);
-            const wantsFrame = frameOverride !== null ? Boolean(frameOverride) : Boolean(art?.hasFrame);
-            const beforePromo = base + (wantsFrame ? framePriceEuro : 0);
-            return applyPromoToPrice(beforePromo, art);
-        }
+       function normalizeFrameMode(rowOrArt) {
+    const rawMode = String(rowOrArt?.frame_mode || rowOrArt?.frameMode || '').toLowerCase();
+    if (rawMode === 'with_frame' || rawMode === 'without_frame' || rawMode === 'choice') {
+        return rawMode;
+    }
+    const info = String(rowOrArt?.frame_info || rowOrArt?.frame || '').toLowerCase();
+    if (info.includes('te kiezen') || info.includes('keuze')) return 'choice';
+    if (rowOrArt?.has_frame === true || rowOrArt?.hasFrame === true || info.includes('met kader')) {
+        return 'with_frame';
+    }
+    return 'without_frame';
+}
+
+function getEffectiveFrameState(art, userChoice = false) {
+    const mode = normalizeFrameMode(art);
+    const fee = Math.max(0, Number(framePriceEuro) || 0);
+    if (mode === 'with_frame') {
+        return { mode, allowsUserChoice: false, hasFrame: true, extraCost: 0, label: 'Met kader' };
+    }
+    if (mode === 'choice') {
+        const chosen = Boolean(userChoice);
+        return {
+            mode,
+            allowsUserChoice: true,
+            hasFrame: chosen,
+            extraCost: chosen ? fee : 0,
+            label: chosen ? `Te kiezen: Met kader (+€${formatEuro(fee)})` : 'Te kiezen: Zonder kader'
+        };
+    }
+    return { mode: 'without_frame', allowsUserChoice: false, hasFrame: false, extraCost: 0, label: 'Zonder kader' };
+}
+
+function getArtworkEffectivePrice(art, userChoice = false) {
+    const base = Math.max(0, Number(art?.price) || 0);
+    const frameState = getEffectiveFrameState(art, userChoice);
+    return applyPromoToPrice(base + frameState.extraCost, art);
+}
 
         function syncFramePriceInput() {
             const inp = document.getElementById('admin-frame-price-input');
-            if (inp) inp.value = formatEuro(framePriceEuro);
+            if (inp && document.activeElement !== inp) {
+                inp.value = formatEuro(framePriceEuro);
+            }
+        }
+
+        function refreshOpenPriceDisplays() {
+            renderHome();
+            renderGallery();
+            if (isOwnerSignedIn()) {
+                renderAdmin();
+            }
+            if (document.getElementById('view-winkelwagen')?.classList.contains('active')) {
+                renderCart();
+            }
+            const modalContent = document.getElementById('artwork-modal-content');
+            const modalEl = document.getElementById('artwork-modal');
+            const frameCb = document.getElementById('modal-frame-checkbox');
+            if (modalEl && !modalEl.classList.contains('hidden') && frameCb && modalContent) {
+                const artIdMatch = modalContent.innerHTML.match(/updateModalFramePreview\('([^']+)'\)/);
+                if (artIdMatch && artIdMatch[1]) {
+                    updateModalFramePreview(artIdMatch[1]);
+                }
+            }
         }
 
         async function loadFramePriceSetting() {
@@ -1039,25 +1111,22 @@
 
         async function updateFramePriceAdmin(val) {
             if (!isOwnerSignedIn()) return;
-            const nextVal = Math.max(0, Number(val) || 0);
-            framePriceEuro = nextVal;
+            if (val === '' || val === null || val === undefined) return;
+            const parsed = Number(val);
+            if (Number.isNaN(parsed) || parsed < 0) return;
+
+            framePriceEuro = parsed;
             localStorage.setItem('bart_frame_price_2026', String(framePriceEuro));
-            syncFramePriceInput();
 
             try {
                 await sbClient
                     .from('studio_settings')
-                    .upsert([{ key: FRAME_PRICE_SETTING_KEY, value: String(nextVal), updated_at: new Date().toISOString() }], { onConflict: 'key' });
+                    .upsert([{ key: FRAME_PRICE_SETTING_KEY, value: String(framePriceEuro), updated_at: new Date().toISOString() }], { onConflict: 'key' });
             } catch (e) {
                 // Lokale waarde blijft bewaard
             }
 
-            renderHome();
-            renderGallery();
-            renderAdmin();
-            if (document.getElementById('view-winkelwagen')?.classList.contains('active')) {
-                renderCart();
-            }
+            refreshOpenPriceDisplays();
             showToast(`Kaderprijs ingesteld op €${formatEuro(framePriceEuro)}.`, 'fa-border-all');
         }
 
@@ -1215,10 +1284,7 @@
             e.target.reset();
             await savePromosSetting();
             renderPromosAdmin();
-            renderHome();
-            renderGallery();
-            renderAdmin();
-            if (document.getElementById('view-winkelwagen')?.classList.contains('active')) renderCart();
+            refreshOpenPriceDisplays();
             showToast(`Promo "${label}" toegevoegd.`, 'fa-tag');
         }
 
@@ -1227,10 +1293,7 @@
             promos = promos.map(p => String(p.id) === String(promoId) ? { ...p, active: !p.active } : p);
             await savePromosSetting();
             renderPromosAdmin();
-            renderHome();
-            renderGallery();
-            renderAdmin();
-            if (document.getElementById('view-winkelwagen')?.classList.contains('active')) renderCart();
+            refreshOpenPriceDisplays();
         }
 
         async function deletePromoAdmin(promoId) {
@@ -1238,10 +1301,7 @@
             promos = promos.filter(p => String(p.id) !== String(promoId));
             await savePromosSetting();
             renderPromosAdmin();
-            renderHome();
-            renderGallery();
-            renderAdmin();
-            if (document.getElementById('view-winkelwagen')?.classList.contains('active')) renderCart();
+            refreshOpenPriceDisplays();
             showToast('Promo verwijderd.', 'fa-trash');
         }
 
@@ -1421,24 +1481,29 @@
                 artworks = [];
             } else {
                 artworks = (data || []).map(row => {
-                    const hasFrameVal = row.has_frame !== undefined && row.has_frame !== null
-                        ? Boolean(row.has_frame)
-                        : Boolean(row.frame_info && !String(row.frame_info).toLowerCase().includes('geen kader'));
-                    return {
-                        id: row.id,
-                        title: row.title,
-                        category: inferCategory(row.title),
-                        svgType: inferSvgType(row.title),
-                        description: row.description || 'Origineel handgespoten b-art kunstwerk.',
-                        dimensions: row.dimensions || '50 x 70 cm',
-                        technique: row.technique || 'Airbrush',
-                        material: row.material || '',
-                        hasFrame: hasFrameVal,
-                        frame: hasFrameVal ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader',
-                        price: Number(row.price) || 0,
-                        status: row.status || 'Beschikbaar',
-                        image: row.image_url || ''
-                    };
+                    const frameMode = normalizeFrameMode(row);
+const hasFrameVal = frameMode === 'with_frame';
+const frameLabel = frameMode === 'with_frame'
+    ? 'Met kader'
+    : frameMode === 'choice'
+        ? `Te kiezen (+€${formatEuro(framePriceEuro)})`
+        : 'Zonder kader';
+return {
+    id: row.id,
+    title: row.title,
+    category: inferCategory(row.title),
+    svgType: inferSvgType(row.title),
+    description: row.description || 'Origineel handgespoten b-art kunstwerk.',
+    dimensions: row.dimensions || '50 x 70 cm',
+    technique: row.technique || 'Airbrush',
+    material: row.material || '',
+    frameMode: frameMode,
+    hasFrame: hasFrameVal,
+    frame: frameLabel,
+    price: Number(row.price) || 0,
+    status: row.status || 'Beschikbaar',
+    image: row.image_url || ''
+};
                 });
                 const availableIds = new Set(artworks.filter(a => a.status === 'Beschikbaar').map(a => String(a.id)));
                 const filteredCart = cart.filter(item => availableIds.has(String(item.id)));
@@ -1630,8 +1695,9 @@
             const art = artworks.find(a => String(a.id) === String(id));
             if (!art) return;
             const badge = getStatusBadge(art.status);
-            const initialFrame = Boolean(art.hasFrame);
-            const effectivePrice = getArtworkEffectivePrice(art, initialFrame);
+            const cartItem = cart.find(c => String(c.id) === String(art.id));
+            const frameState = getEffectiveFrameState(art, cartItem ? Boolean(cartItem.hasFrame) : false);
+const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             const promo = getActivePromoForArtwork(art);
 
             document.getElementById('artwork-modal-content').innerHTML = `
@@ -1658,15 +1724,15 @@
                             </p>
                             <p class="text-gray-300 text-sm leading-relaxed mt-4">${escapeHtml(art.description)}</p>
 
-                            ${art.status === 'Beschikbaar' ? `
-                                <label class="mt-4 flex items-center justify-between p-3 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
-                                    <span class="flex items-center gap-2.5 text-xs font-semibold text-white">
-                                        <input type="checkbox" id="modal-frame-checkbox" ${initialFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-turquoise">
-                                        <span>Kader toevoegen (+€${formatEuro(framePriceEuro)})</span>
-                                    </span>
-                                    <span class="text-xs text-gray-400">Optioneel</span>
-                                </label>
-                            ` : ''}
+                           ${art.status === 'Beschikbaar' && frameState.allowsUserChoice ? `
+    <label class="mt-4 flex items-center justify-between p-3 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
+        <span class="flex items-center gap-2.5 text-xs font-semibold text-white">
+            <input type="checkbox" id="modal-frame-checkbox" ${frameState.hasFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-turquoise">
+            <span id="modal-frame-option-text">Wel een kader nemen (+€${formatEuro(framePriceEuro)})</span>
+        </span>
+        <span class="text-xs text-gray-400">Te kiezen</span>
+    </label>
+` : ''}
 
                             <div class="mt-6 space-y-2 text-sm border-t border-bart-border pt-4">
                                 <div class="flex justify-between"><span class="text-gray-400">Afmetingen</span><span class="text-white font-medium">${escapeHtml(art.dimensions)}</span></div>
@@ -1729,11 +1795,17 @@
 
             const priceEl = document.getElementById('modal-effective-price');
             const frameEl = document.getElementById('modal-frame-label');
+            const optTextEl = document.getElementById('modal-frame-option-text');
 
             if (priceEl) {
                 priceEl.innerHTML = `€${formatEuro(effectivePrice)} ${promo ? `<span class="text-xs font-semibold text-emerald-300 ml-1">(${escapeHtml(promo.label)})</span>` : ''}`;
             }
-            if (frameEl) frameEl.textContent = wantsFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader';
+            if (optTextEl) {
+                optTextEl.textContent = `Kader toevoegen (+€${formatEuro(framePriceEuro)})`;
+            }
+            if (frameEl) {
+                frameEl.textContent = wantsFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader';
+            }
         }
 
         function addModalSelectionToCart(id) {
@@ -1752,18 +1824,19 @@
             badge.classList.toggle('hidden', cart.length === 0);
         }
 
-        function addToCart(id, hasFrame = false) {
+        function addToCart(id, hasFrame = null) {
             const strId = String(id);
             const art = artworks.find(a => String(a.id) === strId);
             if (!art || art.status !== 'Beschikbaar') return;
+            const frameChoice = hasFrame !== null ? Boolean(hasFrame) : Boolean(art.hasFrame);
             const existing = cart.find(x => String(x.id) === strId);
             if (existing) {
-                existing.hasFrame = Boolean(hasFrame);
+                existing.hasFrame = frameChoice;
                 saveCartStorage();
                 showToast(`Kaderkeuze bijgewerkt voor "${art.title}".`, 'fa-circle-info');
                 return;
             }
-            cart.push({ id: strId, hasFrame: Boolean(hasFrame) });
+            cart.push({ id: strId, hasFrame: frameChoice });
             saveCartStorage();
             updateCartBadge();
             showToast(`"${art.title}" toegevoegd aan je aanvraag!`, 'fa-bag-shopping');
@@ -1827,10 +1900,12 @@
                                 <div class="flex-grow space-y-1">
                                     <h3 class="font-display font-bold text-white">${escapeHtml(art.title)}</h3>
                                     <p class="text-xs text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)} • Ophalen in overleg</p>
-                                    <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-0.5">
-                                        <input type="checkbox" ${hasFrame ? 'checked' : ''} onchange="toggleCartItemFrame('${art.id}')" class="rounded accent-bart-turquoise">
-                                        <span>Kader toevoegen (+€${formatEuro(framePriceEuro)})</span>
-                                    </label>
+                                    ${getEffectiveFrameState(art, hasFrame).allowsUserChoice ? `
+    <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-0.5">
+        <input type="checkbox" ${hasFrame ? 'checked' : ''} onchange="toggleCartItemFrame('${art.id}')" class="rounded accent-bart-turquoise">
+        <span>Wel een kader nemen (+€${formatEuro(framePriceEuro)})</span>
+    </label>
+` : `<span class="text-[11px] text-gray-400 block pt-0.5">Kaderoptie: ${escapeHtml(getEffectiveFrameState(art, hasFrame).label)}</span>`}
                                     <p class="font-bold text-bart-orange mt-1">
                                         €${formatEuro(itemPrice)}
                                         ${promo ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">${escapeHtml(promo.label)}</span>` : ''}
@@ -1883,6 +1958,50 @@
             `;
         }
 
+        async function insertOrderRecordWithFallback(payload) {
+            if (supabaseOrdersAvailable !== false) {
+                const { data, error } = await sbClient.from('orders').insert([payload]).select('*').maybeSingle();
+                if (!error) {
+                    supabaseOrdersAvailable = true;
+                    return { storedInSupabase: true, row: data || { ...payload, id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) } };
+                }
+                const fullInsert = await sbClient.from('orders').insert([{
+                    artwork_id: payload.artwork_id,
+                    artwork_title: payload.artwork_title,
+                    customer_name: payload.customer_name,
+                    customer_email: payload.customer_email,
+                    total_price: payload.total_price,
+                    order_status: payload.order_status,
+                    is_read: false
+                }]).select('*').maybeSingle();
+                if (!fullInsert.error) {
+                    supabaseOrdersAvailable = true;
+                    return {
+                        storedInSupabase: true,
+                        row: {
+                            ...(fullInsert.data || {}),
+                            delivery_on_request: payload.delivery_on_request,
+                            delivery_note: payload.delivery_note,
+                            id: fullInsert.data?.id || ('local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))
+                        }
+                    };
+                }
+                supabaseOrdersAvailable = false;
+            }
+
+            const localRow = {
+                ...payload,
+                id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                created_at: new Date().toISOString(),
+                is_read: false,
+                _localOnly: true
+            };
+            const existing = readLocalOrders();
+            existing.unshift(localRow);
+            writeLocalOrders(existing);
+            return { storedInSupabase: false, row: localRow };
+        }
+
         async function submitPickupOrder(e) {
             e.preventDefault();
             const nameInput = document.getElementById('order-customer-name');
@@ -1915,13 +2034,14 @@
             if (btn) btn.disabled = true;
 
             try {
+                let anyLocalFallback = false;
                 for (const { art, hasFrame } of entries) {
                     const effectivePrice = getArtworkEffectivePrice(art, hasFrame);
                     const deliveryNote = deliveryOnRequest
                         ? 'Levering op aanvraag (verder besproken via mail)'
                         : 'Ophalen in overleg';
 
-                    const { error: orderErr } = await sbClient.from('orders').insert([{
+                    const res = await insertOrderRecordWithFallback({
                         artwork_id: art.id,
                         artwork_title: hasFrame ? `${art.title} (+ kader)` : art.title,
                         customer_name: customerName,
@@ -1935,8 +2055,16 @@
                         deposit_paid: false,
                         order_status: deliveryOnRequest ? 'Aanvraag (Levering op aanvraag)' : 'Aanvraag / Gereserveerd',
                         is_read: false
-                    }]);
-                    if (orderErr) throw orderErr;
+                    });
+
+                    if (!res.storedInSupabase) {
+                        anyLocalFallback = true;
+                        const currentLocal = readLocalOrders();
+                        if (!currentLocal.some(item => String(item.id) === String(res.row.id))) {
+                            currentLocal.unshift(res.row);
+                            writeLocalOrders(currentLocal);
+                        }
+                    }
 
                     const localArt = artworks.find(a => String(a.id) === String(art.id));
                     if (localArt) {
@@ -1963,14 +2091,22 @@
                     await loadOrdersAdmin();
                 }
                 renderCart();
-                showToast(
-                    deliveryOnRequest
-                        ? `Aanvraag verstuurd! Levering op aanvraag wordt verder via e-mail (${ORDER_MAIL_SENDER}) besproken.`
-                        : `Aanvraag verstuurd! Je ontvangt een mail van ${ORDER_MAIL_SENDER} om te bevestigen en meer info te ontvangen.`,
-                    'fa-envelope'
-                );
+
+                if (anyLocalFallback) {
+                    showToast(
+                        `Aanvraag opgeslagen (lokaal bewaard omdat de orders-tabel nog niet is aangemaakt in Supabase). Mail volgt via ${ORDER_MAIL_SENDER}.`,
+                        'fa-circle-info'
+                    );
+                } else {
+                    showToast(
+                        deliveryOnRequest
+                            ? `Aanvraag verstuurd! Levering op aanvraag wordt verder via e-mail (${ORDER_MAIL_SENDER}) besproken.`
+                            : `Aanvraag verstuurd! Je ontvangt een mail van ${ORDER_MAIL_SENDER} om te bevestigen en meer info te ontvangen.`,
+                        'fa-envelope'
+                    );
+                }
             } catch (err) {
-                showToast('Aanvraag versturen mislukt. Controleer de orders-tabel en rechten.', 'fa-triangle-exclamation');
+                showToast('Er ging iets mis bij het verwerken van de aanvraag.', 'fa-triangle-exclamation');
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -1991,19 +2127,22 @@
             const navBadgeEl = document.getElementById('admin-nav-badge');
             const tabBadgeEl = document.getElementById('admin-tab-orders-badge');
 
+            const localOrders = readLocalOrders();
+            let dbOrders = [];
+
             const { data, error } = await sbClient
                 .from('orders')
                 .select('*')
                 .order('created_at', { ascending: false });
 
-            if (error) {
-                if (listEl) {
-                    listEl.innerHTML = `<p class="text-xs text-bart-red">Kon aanvragen niet laden (controleer of de tabel public.orders bestaat in Supabase).</p>`;
-                }
-                return;
+            if (!error) {
+                supabaseOrdersAvailable = true;
+                dbOrders = data || [];
+            } else {
+                supabaseOrdersAvailable = false;
             }
 
-            adminOrders = data || [];
+            adminOrders = [...dbOrders, ...localOrders];
             const unreadCount = adminOrders.filter(o => !o.is_read).length;
 
             if (bannerEl) {
@@ -2035,6 +2174,7 @@
                 const isUnread = !order.is_read;
                 const createdStr = order.created_at ? new Date(order.created_at).toLocaleString('nl-BE') : '';
                 const wantsDeliveryOnRequest = isOrderDeliveryOnRequest(order);
+                const isLocalItem = String(order.id || '').startsWith('local_') || order._localOnly;
 
                 return `
                     <div class="p-4 rounded-xl bg-bart-surface border ${isUnread ? 'border-bart-orange/60' : 'border-bart-border'} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -2047,6 +2187,7 @@
                                     ? `<span class="px-2.5 py-0.5 rounded-full bg-bart-magenta/20 border border-bart-magenta/50 text-bart-magenta text-xs font-bold"><i class="fa-solid fa-truck mr-1"></i>Levering op aanvraag</span>`
                                     : `<span class="text-xs text-gray-400">• Ophalen in overleg</span>`
                                 }
+                                ${isLocalItem ? `<span class="px-2 py-0.5 rounded-full bg-bart-card border border-bart-border text-[10px] text-gray-400">Lokaal bewaard</span>` : ''}
                             </div>
                             <p class="text-xs text-gray-300">
                                 Klant: <strong>${escapeHtml(order.customer_name)}</strong> (${escapeHtml(order.customer_email)})
@@ -2062,6 +2203,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
                             ${isUnread ? `<button type="button" onclick="markOrderRead('${order.id}')" class="px-3 py-1.5 rounded-lg bg-bart-card border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise">Gelezen</button>` : ''}
+                            <button type="button" onclick="setOrderStatusAdmin('${order.id}', 'Goedgekeurd / Gereserveerd', '${order.artwork_id || ''}')" class="px-3 py-1.5 rounded-lg bg-bart-turquoise/15 border border-bart-turquoise/40 text-xs font-semibold text-bart-turquoise hover:bg-bart-turquoise/25">Goedkeuren</button>
                             <button type="button" onclick="setOrderStatusAdmin('${order.id}', 'Opgehaald & betaald', '${order.artwork_id || ''}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">Afgerond</button>
                             <button type="button" onclick="setOrderStatusAdmin('${order.id}', 'Geannuleerd', '${order.artwork_id || ''}')" class="px-3 py-1.5 rounded-lg bg-bart-orange/15 border border-bart-orange/40 text-xs font-semibold text-bart-orange hover:bg-bart-orange/25">Annuleren &amp; vrijgeven</button>
                             <button type="button" onclick="deleteOrderAdmin('${order.id}')" class="px-3 py-1.5 rounded-lg bg-bart-card border border-bart-border text-xs text-gray-400 hover:text-bart-red" title="Melding verwijderen"><i class="fa-solid fa-trash"></i></button>
@@ -2073,6 +2215,12 @@
 
         async function markOrderRead(orderId) {
             if (!isOwnerSignedIn()) return;
+            if (String(orderId).startsWith('local_')) {
+                const updated = readLocalOrders().map(o => String(o.id) === String(orderId) ? { ...o, is_read: true } : o);
+                writeLocalOrders(updated);
+                await loadOrdersAdmin();
+                return;
+            }
             const { error } = await sbClient.from('orders').update({ is_read: true }).eq('id', orderId);
             if (error) {
                 showToast('Kon melding niet als gelezen markeren.', 'fa-triangle-exclamation');
@@ -2083,10 +2231,10 @@
 
         async function markAllOrdersRead() {
             if (!isOwnerSignedIn()) return;
-            const { error } = await sbClient.from('orders').update({ is_read: true }).eq('is_read', false);
-            if (error) {
-                showToast('Kon meldingen niet bijwerken.', 'fa-triangle-exclamation');
-                return;
+            const updatedLocal = readLocalOrders().map(o => ({ ...o, is_read: true }));
+            writeLocalOrders(updatedLocal);
+            if (supabaseOrdersAvailable !== false) {
+                await sbClient.from('orders').update({ is_read: true }).eq('is_read', false);
             }
             await loadOrdersAdmin();
             showToast('Alle meldingen als gelezen gemarkeerd.', 'fa-check');
@@ -2094,20 +2242,40 @@
 
         async function setOrderStatusAdmin(orderId, newStatus, artworkId) {
             if (!isOwnerSignedIn()) return;
-            const { error } = await sbClient
-                .from('orders')
-                .update({ order_status: newStatus, is_read: true })
-                .eq('id', orderId);
-            if (error) {
-                showToast('Kon bestelstatus niet bijwerken.', 'fa-triangle-exclamation');
-                return;
+            if (String(orderId).startsWith('local_')) {
+                const updated = readLocalOrders().map(o => String(o.id) === String(orderId) ? { ...o, order_status: newStatus, is_read: true } : o);
+                writeLocalOrders(updated);
+            } else {
+                const { error } = await sbClient
+                    .from('orders')
+                    .update({ order_status: newStatus, is_read: true })
+                    .eq('id', orderId);
+                if (error) {
+                    showToast('Kon bestelstatus niet bijwerken.', 'fa-triangle-exclamation');
+                    return;
+                }
             }
 
-            if (artworkId) {
-                if (newStatus === 'Opgehaald & betaald') {
-                    await sbClient.from('artworks').update({ status: 'Verkocht' }).eq('id', artworkId);
+           if (artworkId) {
+                const targetArt = artworks.find(a => String(a.id) === String(artworkId));
+                let nextArtworkStatus = null;
+                if (newStatus.toLowerCase().includes('goedgekeurd') || newStatus.toLowerCase().includes('gereserveerd')) {
+                    nextArtworkStatus = 'Gereserveerd';
+                } else if (newStatus === 'Opgehaald & betaald') {
+                    nextArtworkStatus = 'Verkocht';
                 } else if (newStatus === 'Geannuleerd') {
-                    await sbClient.from('artworks').update({ status: 'Beschikbaar' }).eq('id', artworkId);
+                    nextArtworkStatus = 'Beschikbaar';
+                }
+
+                if (nextArtworkStatus) {
+                    if (targetArt) targetArt.status = nextArtworkStatus;
+                    const { error: artErr } = await sbClient
+                        .from('artworks')
+                        .update({ status: nextArtworkStatus })
+                        .eq('id', artworkId);
+                    if (artErr) {
+                        showToast('Orderstatus opgeslagen, maar kunstwerkstatus in Supabase kon niet worden bijgewerkt.', 'fa-triangle-exclamation');
+                    }
                 }
             }
 
@@ -2117,6 +2285,13 @@
 
         async function deleteOrderAdmin(orderId) {
             if (!isOwnerSignedIn()) return;
+            if (String(orderId).startsWith('local_')) {
+                const updated = readLocalOrders().filter(o => String(o.id) !== String(orderId));
+                writeLocalOrders(updated);
+                await loadOrdersAdmin();
+                showToast('Melding verwijderd.', 'fa-trash');
+                return;
+            }
             const { error } = await sbClient.from('orders').delete().eq('id', orderId);
             if (error) {
                 showToast('Kon melding niet verwijderen.', 'fa-triangle-exclamation');
@@ -2196,6 +2371,7 @@
             renderPromosAdmin();
             renderSocialsAdmin();
             renderBrandLogos();
+            syncFramePriceInput();
 
             document.getElementById('stat-total').textContent = artworks.length;
             document.getElementById('stat-available').textContent = artworks.filter(a => a.status === 'Beschikbaar').length;
@@ -2247,40 +2423,7 @@
             }).join('');
         }
 
-        function openEditArtworkModal(id) {
-            if (!isOwnerSignedIn()) return;
-            const art = artworks.find(a => String(a.id) === String(id));
-            if (!art) return;
-            document.getElementById('edit-art-id').value = art.id;
-            document.getElementById('edit-art-title').value = art.title;
-            document.getElementById('edit-art-price').value = art.price;
-            document.getElementById('edit-art-status').value = art.status;
-            document.getElementById('edit-art-dimensions').value = art.dimensions;
-            document.getElementById('edit-art-technique').value = art.technique;
-            document.getElementById('edit-art-has-frame').checked = Boolean(art.hasFrame);
-            document.getElementById('edit-art-description').value = art.description;
-            document.getElementById('edit-artwork-modal').classList.remove('hidden');
-        }
-
-        function closeEditArtworkModal() {
-            document.getElementById('edit-artwork-modal').classList.add('hidden');
-        }
-
-        async function saveArtworkEdit(e) {
-            e.preventDefault();
-            if (!isOwnerSignedIn()) return;
-            const id = document.getElementById('edit-art-id').value;
-            const newStatus = document.getElementById('edit-art-status').value;
-            const hasFrame = Boolean(document.getElementById('edit-art-has-frame')?.checked);
-            const payload = {
-                title: document.getElementById('edit-art-title').value.trim(),
-                price: Math.max(0, Number(document.getElementById('edit-art-price').value) || 0),
-                status: newStatus,
-                dimensions: document.getElementById('edit-art-dimensions').value.trim() || '50 x 70 cm',
-                technique: document.getElementById('edit-art-technique').value.trim() || 'Airbrush',
-                frame_info: hasFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader',
-                description: document.getElementById('edit-art-description').value.trim()
-            };
+      function openEditArtworkModal(id) {
 
             const { error } = await sbClient.from('artworks').update(payload).eq('id', id);
             if (error) {

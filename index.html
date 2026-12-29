@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>B-art | Portfolio 2026 — Handgespoten. Eigenzinnig. Uniek.</title>
-    <meta name="description" content="Onafhankelijk airbrush & streetart kunstenaar B-art. Bekijk Portfolio 2026: Amour, Knight en Astronaut series.">
+    <title>b-art | Portfolio 2026 — Handgespoten. Eigenzinnig. Uniek.</title>
+    <meta name="description" content="Onafhankelijk airbrush & streetart kunstenaar b-art. Bekijk Portfolio 2026: Amour, Knight en Astronaut series.">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0b0e'/%3E%3Ctext x='50' y='66' font-family='Arial Black, sans-serif' font-size='44' font-style='italic' fill='white' text-anchor='middle'%3EB%3C/text%3E%3Ccircle cx='76' cy='28' r='8' fill='%23f97316'/%3E%3Ccircle cx='82' cy='44' r='5' fill='%2300d4ff'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2309090d'/%3E%3Ccircle cx='44' cy='48' r='32' fill='%23d946ef' opacity='0.45'/%3E%3Ccircle cx='62' cy='54' r='28' fill='%2306b6d4' opacity='0.45'/%3E%3Ctext x='50' y='63' font-family='Arial Black, sans-serif' font-weight='900' font-size='32' fill='white' text-anchor='middle' letter-spacing='-1'%3Eb-art%3C/text%3E%3C/svg%3E">
 
     <!-- Fonts: Inter & Space Grotesk -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,13 +33,14 @@
                     },
                     colors: {
                         bart: {
-                            bg: '#0b0b0e',
-                            surface: '#121216',
-                            card: '#1a1a20',
-                            border: '#2c2c34',
-                            red: '#e63946',
-                            orange: '#f97316',
-                            turquoise: '#00d4ff',
+                            bg: '#09090d',
+                            surface: '#111118',
+                            card: '#171722',
+                            border: '#2a2a3a',
+                            red: '#ec4899',
+                            orange: '#06b6d4',
+                            turquoise: '#22d3ee',
+                            magenta: '#d946ef',
                         }
                     }
                 }
@@ -49,11 +50,11 @@
 
     <style>
         .studio-bg {
-            background-color: #0b0b0e;
+            background-color: #09090d;
             background-image:
-                radial-gradient(circle at 18% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 82% 30%, rgba(249, 115, 22, 0.10) 0%, transparent 50%),
-                radial-gradient(circle at 50% 85%, rgba(230, 57, 70, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 20% 25%, rgba(217, 70, 239, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 78% 35%, rgba(6, 182, 212, 0.20) 0%, transparent 48%),
+                radial-gradient(circle at 52% 84%, rgba(99, 102, 241, 0.13) 0%, transparent 46%),
                 linear-gradient(335deg, rgba(255,255,255,0.02) 23px, transparent 23px),
                 linear-gradient(155deg, rgba(255,255,255,0.02) 23px, transparent 23px),
                 linear-gradient(335deg, rgba(255,255,255,0.012) 23px, transparent 23px),
@@ -63,8 +64,8 @@
         }
 
         @keyframes mistFloat {
-            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
-            50% { transform: translate(18px, -14px) scale(1.07); opacity: 0.95; }
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.72; }
+            50% { transform: translate(18px, -14px) scale(1.07); opacity: 0.96; }
         }
         .spray-mist { animation: mistFloat 11s ease-in-out infinite; }
         .spray-mist-delay { animation: mistFloat 15s ease-in-out infinite reverse; }
@@ -76,21 +77,26 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .admin-tab-panel { display: none; animation: fadeIn 0.2s ease-out; }
+        .admin-tab-panel.active { display: block; }
+
         .gallery-frame {
-            box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+            box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.88), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
             transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.45s ease;
         }
         .artwork-card:hover .gallery-frame {
             transform: translateY(-4px) scale(1.015);
-            box-shadow: 0 26px 46px -12px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(249, 115, 22, 0.35);
+            box-shadow: 0 26px 46px -12px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(34, 211, 238, 0.42);
         }
 
-        .glow-orange { box-shadow: 0 0 32px -6px rgba(249, 115, 22, 0.45); }
+        .glow-accent {
+            box-shadow: 0 0 34px -6px rgba(6, 182, 212, 0.42), 0 0 24px -10px rgba(217, 70, 239, 0.35);
+        }
 
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0b0b0e; }
-        ::-webkit-scrollbar-thumb { background: #2c2c34; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #f97316; }
+        ::-webkit-scrollbar-track { background: #09090d; }
+        ::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
     </style>
 </head>
 <body class="bg-bart-bg text-gray-100 font-sans antialiased selection:bg-bart-orange selection:text-white min-h-screen flex flex-col">
@@ -101,28 +107,10 @@
             <div class="flex items-center justify-between h-20">
 
                 <button type="button" onclick="navigate('home')" class="flex items-center gap-3 group focus:outline-none">
-                    <div class="w-12 h-12 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-                        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="60" cy="60" r="52" fill="#111114" stroke="#ffffff" stroke-width="2" stroke-opacity="0.14"/>
-                            <path d="M22,42 C18,68 35,98 65,102 C95,105 108,76 102,48" fill="none" stroke="#000000" stroke-width="8" stroke-linecap="round"/>
-                            <path d="M22,38 Q30,22 48,20 Q35,28 28,42 Z" fill="#00d4ff"/>
-                            <circle cx="19" cy="48" r="3" fill="#00d4ff"/>
-                            <circle cx="28" cy="46" r="2" fill="#00d4ff"/>
-                            <path d="M84,48 L112,32 Q105,45 116,52 L86,54 Z" fill="#f97316"/>
-                            <path d="M84,50 L108,42 L106,50 Z" fill="#e63946"/>
-                            <circle cx="109" cy="24" r="2.5" fill="#f97316"/>
-                            <circle cx="114" cy="58" r="3" fill="#00d4ff"/>
-                            <path d="M26,48 L82,48 L86,52 L82,56 L26,56 Z" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-                            <path d="M62,48 L66,30 L78,30 L74,48 Z" fill="#e5e7eb" stroke="#000000" stroke-width="2"/>
-                            <rect x="44" y="38" width="6" height="10" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
-                            <path d="M24,88 Q55,82 94,86 Q60,92 38,94 L35,104 L31,94 Z" fill="#f97316"/>
-                            <path d="M40,91 Q70,86 92,88" fill="none" stroke="#e63946" stroke-width="2"/>
-                            <text x="60" y="84" font-family="'Space Grotesk', Arial, sans-serif" font-weight="800" font-style="italic" font-size="38" fill="#ffffff" stroke="#000000" stroke-width="4" paint-order="stroke" text-anchor="middle" letter-spacing="-1">B-art</text>
-                        </svg>
-                    </div>
+                    <div class="w-12 h-12 rounded-xl overflow-hidden bg-bart-surface border border-bart-border flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105" id="header-logo-box"></div>
                     <div class="hidden sm:block text-left">
-                        <span class="font-display font-bold italic text-xl tracking-tight text-white block leading-none">B-art</span>
-                        <span class="text-[10px] uppercase tracking-[0.2em] text-gray-400">Portfolio 2026</span>
+                        <span class="font-display font-bold text-xl tracking-tight text-white block leading-none">b-art</span>
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-bart-turquoise">Portfolio 2026</span>
                     </div>
                 </button>
 
@@ -132,12 +120,12 @@
                     <button type="button" onclick="navigate('custom')" data-nav="custom" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white hover:bg-bart-card/60 transition-colors flex items-center gap-1.5">
                         Custom Art <span class="w-1.5 h-1.5 rounded-full bg-bart-turquoise"></span>
                     </button>
-                    <button type="button" onclick="navigate('over')" data-nav="over" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white hover:bg-bart-card/60 transition-colors">Over B-art</button>
+                    <button type="button" onclick="navigate('over')" data-nav="over" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white hover:bg-bart-card/60 transition-colors">Over b-art</button>
                     <button type="button" onclick="navigate('contact')" data-nav="contact" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white hover:bg-bart-card/60 transition-colors">Contact</button>
                 </nav>
 
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <button type="button" onclick="navigate('winkelwagen')" class="relative p-2.5 rounded-xl bg-bart-card border border-bart-border text-gray-200 hover:text-white hover:border-bart-orange transition-all" aria-label="Aanvraaglijst">
+                    <button type="button" onclick="navigate('winkelwagen')" class="relative p-2.5 rounded-xl bg-bart-card border border-bart-border text-gray-200 hover:text-white hover:border-bart-turquoise transition-all" aria-label="Aanvraaglijst">
                         <i class="fa-solid fa-bag-shopping"></i>
                         <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-bart-orange text-white text-[11px] font-bold flex items-center justify-center shadow-lg">0</span>
                     </button>
@@ -159,7 +147,7 @@
             <button type="button" onclick="navigate('home'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-bart-card">Home</button>
             <button type="button" onclick="navigate('galerij'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-bart-card">Kunstgalerij</button>
             <button type="button" onclick="navigate('custom'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-bart-card">Custom Art</button>
-            <button type="button" onclick="navigate('over'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-bart-card">Over B-art</button>
+            <button type="button" onclick="navigate('over'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-bart-card">Over b-art</button>
             <button type="button" onclick="navigate('contact'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-bart-card">Contact</button>
             <button type="button" onclick="navigate('admin'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-bart-turquoise hover:bg-bart-card"><i class="fa-solid fa-lock mr-2"></i>Beheer</button>
         </div>
@@ -171,25 +159,28 @@
         <!-- PAGINA 1: HOME -->
         <section id="view-home" class="page-view active">
             <div class="relative studio-bg border-b border-bart-border overflow-hidden">
-                <div class="spray-mist absolute -top-24 -left-24 w-96 h-96 bg-bart-turquoise/15 rounded-full blur-[120px] pointer-events-none"></div>
-                <div class="spray-mist-delay absolute top-1/2 -right-24 w-96 h-96 bg-bart-orange/18 rounded-full blur-[130px] pointer-events-none"></div>
-                <div class="spray-mist absolute -bottom-24 left-1/3 w-80 h-80 bg-bart-red/12 rounded-full blur-[120px] pointer-events-none"></div>
+                <div class="spray-mist absolute -top-24 -left-24 w-96 h-96 bg-bart-magenta/20 rounded-full blur-[125px] pointer-events-none"></div>
+                <div class="spray-mist-delay absolute top-1/2 -right-24 w-96 h-96 bg-bart-orange/20 rounded-full blur-[130px] pointer-events-none"></div>
+                <div class="spray-mist absolute -bottom-24 left-1/3 w-80 h-80 bg-bart-red/15 rounded-full blur-[120px] pointer-events-none"></div>
 
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
                     <div class="grid lg:grid-cols-12 gap-12 items-center">
                         <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
-                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bart-card/85 border border-bart-border text-xs font-medium text-gray-300">
-                                <span class="w-2 h-2 rounded-full bg-bart-orange animate-pulse"></span>
-                                Portfolio 2026 • Handgespoten Airbrush & Streetart
+                            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                                <div class="w-24 h-20 rounded-2xl bg-bart-surface/90 border border-bart-border overflow-hidden flex items-center justify-center p-1.5 shadow-xl" id="hero-brand-logo"></div>
+                                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bart-card/85 border border-bart-border text-xs font-medium text-gray-300">
+                                    <span class="w-2 h-2 rounded-full bg-bart-turquoise animate-pulse"></span>
+                                    Portfolio 2026 • Handgespoten Airbrush & Streetart
+                                </span>
                             </div>
 
                             <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.05]">
-                                <span class="italic">B-art</span><br>
-                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-bart-orange via-bart-red to-bart-turquoise">Handgespoten.</span>
+                                <span>b-art</span><br>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-bart-magenta via-bart-red to-bart-turquoise">Handgespoten.</span>
                             </h1>
 
                             <p class="font-display text-xl sm:text-2xl text-gray-300 tracking-wide">
-                                Handgespoten. <span class="text-bart-orange font-semibold">Eigenzinnig.</span> <span class="text-bart-turquoise font-semibold">Uniek.</span>
+                                Handgespoten. <span class="text-bart-magenta font-semibold">Eigenzinnig.</span> <span class="text-bart-turquoise font-semibold">Uniek.</span>
                             </p>
 
                             <p class="text-gray-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
@@ -197,7 +188,7 @@
                             </p>
 
                             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-                                <button type="button" id="btn-discover-art" onclick="discoverArtworks()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold tracking-wide hover:opacity-95 active:scale-[0.99] transition-all glow-orange flex items-center justify-center gap-2.5 cursor-pointer">
+                                <button type="button" id="btn-discover-art" onclick="discoverArtworks()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-bart-magenta via-bart-red to-bart-orange text-white font-bold tracking-wide hover:opacity-95 active:scale-[0.99] transition-all glow-accent flex items-center justify-center gap-2.5 cursor-pointer">
                                     <span>Ontdek de kunstwerken</span>
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
@@ -207,15 +198,15 @@
                         <div class="lg:col-span-6">
                             <div class="grid grid-cols-3 gap-3 sm:gap-4 items-center">
                                 <div onclick="openFeaturedSlotArtwork(0)" class="cursor-pointer transform -rotate-2 hover:rotate-0 transition-transform duration-300">
-                                    <div class="bg-[#111114] p-2 rounded-lg border-4 border-[#1b1b20] shadow-2xl aspect-[3/4]" id="hero-art-1"></div>
+                                    <div class="bg-[#111116] p-2 rounded-lg border-4 border-[#1e1e2b] shadow-2xl aspect-[3/4]" id="hero-art-1"></div>
                                     <p class="text-[11px] text-center text-gray-400 mt-2 font-medium" id="hero-title-1">Amour I</p>
                                 </div>
                                 <div onclick="openFeaturedSlotArtwork(1)" class="cursor-pointer transform scale-105 z-10 hover:scale-110 transition-transform duration-300">
-                                    <div class="bg-[#111114] p-2 rounded-lg border-4 border-[#232329] shadow-2xl aspect-[3/4] ring-1 ring-bart-orange/30" id="hero-art-2"></div>
+                                    <div class="bg-[#111116] p-2 rounded-lg border-4 border-[#272738] shadow-2xl aspect-[3/4] ring-1 ring-bart-turquoise/40" id="hero-art-2"></div>
                                     <p class="text-xs text-center text-white mt-2 font-semibold" id="hero-title-2">Knight I</p>
                                 </div>
                                 <div onclick="openFeaturedSlotArtwork(2)" class="cursor-pointer transform rotate-2 hover:rotate-0 transition-transform duration-300">
-                                    <div class="bg-[#111114] p-2 rounded-lg border-4 border-[#1b1b20] shadow-2xl aspect-[3/4]" id="hero-art-3"></div>
+                                    <div class="bg-[#111116] p-2 rounded-lg border-4 border-[#1e1e2b] shadow-2xl aspect-[3/4]" id="hero-art-3"></div>
                                     <p class="text-[11px] text-center text-gray-400 mt-2 font-medium" id="hero-title-3">Astronaut I</p>
                                 </div>
                             </div>
@@ -227,11 +218,11 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                     <div>
-                        <span class="text-bart-orange text-xs font-bold uppercase tracking-[0.2em]">Portfolio 2026</span>
+                        <span class="text-bart-turquoise text-xs font-bold uppercase tracking-[0.2em]">Portfolio 2026</span>
                         <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-1.5">Collectie Overzicht</h2>
                         <p class="text-gray-400 text-sm mt-1">Klik op een kunstwerk om te vergroten, de prijs te bekijken of een aanvraag te plaatsen.</p>
                     </div>
-                    <button type="button" onclick="discoverArtworks()" class="text-sm font-semibold text-white hover:text-bart-orange transition-colors flex items-center gap-2">
+                    <button type="button" onclick="discoverArtworks()" class="text-sm font-semibold text-white hover:text-bart-turquoise transition-colors flex items-center gap-2">
                         Open galerij & filters <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
@@ -245,10 +236,10 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                     <div>
-                        <span class="text-bart-orange text-xs font-bold uppercase tracking-[0.2em]">Portfolio 2026 • Collectie</span>
+                        <span class="text-bart-turquoise text-xs font-bold uppercase tracking-[0.2em]">Portfolio 2026 • Collectie</span>
                         <h1 class="font-display font-bold text-4xl sm:text-5xl text-white mt-1.5">Kunstgalerij</h1>
                         <p class="text-gray-400 mt-2 max-w-2xl">
-                            Bekijk alle originele B-art werken. Bestellingen verlopen op aanvraag en ophalen gebeurt in overleg (verzending eventueel op aanvraag): na je aanvraag ontvang je een e-mail van <strong class="text-white">b.artorderssystem@gmail.com</strong> om te bevestigen en meer info te ontvangen. Betalen doe je plaatselijk bij het ophalen.
+                            Bekijk alle originele b-art werken. Bestellingen verlopen op aanvraag en ophalen gebeurt in overleg (verzending eventueel op aanvraag): na je aanvraag ontvang je een e-mail van <strong class="text-white">b.artorderssystem@gmail.com</strong> om te bevestigen en meer info te ontvangen. Betalen doe je plaatselijk bij het ophalen.
                         </p>
                     </div>
                 </div>
@@ -258,18 +249,18 @@
                 <div class="bg-bart-card border border-bart-border rounded-2xl p-4 mb-8 flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
                     <div class="relative flex-grow max-w-md">
                         <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
-                        <input type="text" id="filter-search" oninput="renderGallery()" placeholder="Zoek op titel of serie..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bart-orange">
+                        <input type="text" id="filter-search" oninput="renderGallery()" placeholder="Zoek op titel of serie..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bart-turquoise">
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
-                        <select id="filter-status" onchange="renderGallery()" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 focus:outline-none focus:border-bart-orange">
+                        <select id="filter-status" onchange="renderGallery()" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 focus:outline-none focus:border-bart-turquoise">
                             <option value="Alle">Status: Alle</option>
                             <option value="Beschikbaar">Te koop (Beschikbaar)</option>
                             <option value="Gereserveerd">Gereserveerd</option>
                             <option value="Verkocht">Verkocht</option>
                         </select>
 
-                        <select id="filter-sort" onchange="renderGallery()" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 focus:outline-none focus:border-bart-orange">
+                        <select id="filter-sort" onchange="renderGallery()" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 focus:outline-none focus:border-bart-turquoise">
                             <option value="default">Volgorde: Standaard</option>
                             <option value="price-asc">Prijs: laag → hoog</option>
                             <option value="price-desc">Prijs: hoog → laag</option>
@@ -290,7 +281,7 @@
         <!-- PAGINA 3: CUSTOM ART -->
         <section id="view-custom" class="page-view">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <div class="rounded-2xl border border-bart-turquoise/40 bg-gradient-to-br from-bart-turquoise/15 via-bart-card to-bart-surface p-8 sm:p-12 text-center mb-10">
+                <div class="rounded-2xl border border-bart-turquoise/40 bg-gradient-to-br from-bart-magenta/15 via-bart-card to-bart-orange/15 p-8 sm:p-12 text-center mb-10">
                     <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-bart-turquoise/20 text-bart-turquoise text-xs font-bold uppercase tracking-widest mb-4">
                         <span class="w-2 h-2 rounded-full bg-bart-turquoise"></span>
                         Binnenkort beschikbaar
@@ -303,7 +294,7 @@
 
                 <div class="bg-bart-card border border-bart-border rounded-2xl p-6 sm:p-8 grid sm:grid-cols-2 gap-6">
                     <div class="flex items-start gap-4">
-                        <div class="w-10 h-10 rounded-xl bg-bart-surface border border-bart-border flex items-center justify-center text-bart-orange flex-shrink-0"><i class="fa-solid fa-palette"></i></div>
+                        <div class="w-10 h-10 rounded-xl bg-bart-surface border border-bart-border flex items-center justify-center text-bart-magenta flex-shrink-0"><i class="fa-solid fa-palette"></i></div>
                         <div><h3 class="font-bold text-white">Eigen ontwerp & kleuren</h3><p class="text-sm text-gray-400 mt-1">Kies jouw onderwerp, kleurenpalet en sfeer.</p></div>
                     </div>
                     <div class="flex items-start gap-4">
@@ -318,14 +309,14 @@
         <section id="view-over" class="page-view">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div class="text-center mb-12">
-                    <span class="text-bart-orange text-xs font-bold uppercase tracking-[0.2em]">De Kunstenaar</span>
-                    <h1 class="font-display font-bold text-4xl sm:text-5xl text-white mt-2">Over B-art</h1>
+                    <span class="text-bart-turquoise text-xs font-bold uppercase tracking-[0.2em]">De Kunstenaar</span>
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl text-white mt-2">Over b-art</h1>
                     <p class="text-gray-400 mt-3">Handgespoten. Eigenzinnig. Uniek.</p>
                 </div>
 
                 <div class="bg-bart-card border border-bart-border rounded-2xl p-6 sm:p-10 space-y-6 text-gray-300 leading-relaxed">
                     <p>
-                        B-art is een onafhankelijk kunstenaar gespecialiseerd in handgespoten airbrushkunst en rauwe streetart. Elk werk combineert krachtige stencil-silhouetten met levendige kleurspetters en subtiele spuitnevels.
+                        b-art is een onafhankelijk kunstenaar gespecialiseerd in handgespoten airbrushkunst en rauwe streetart. Elk werk combineert krachtige stencil-silhouetten met levendige kleurspetters en subtiele spuitnevels.
                     </p>
                     <p>
                         In het <strong class="text-white">Portfolio 2026</strong> staan herkenbare series centraal, waaronder <em>Amour</em>, <em>Knight</em> en <em>Astronaut</em>. Elk kunstwerk is uniek (1/1). Bestellingen verlopen op aanvraag; ophalen gebeurt in overleg en verzending is eventueel op aanvraag.
@@ -340,7 +331,7 @@
                 <h1 class="font-display font-bold text-4xl text-white mb-2">Contact</h1>
                 <p class="text-gray-400 mb-6">Interesse in een kunstwerk, ophaalafspraak, verzending op aanvraag of heb je een vraag? Neem gerust contact op.</p>
 
-                <div class="bg-bart-card border border-bart-border rounded-2xl p-6 mb-8 grid sm:grid-cols-2 gap-4">
+                <div class="bg-bart-card border border-bart-border rounded-2xl p-6 mb-6 grid sm:grid-cols-2 gap-4">
                     <div class="p-4 rounded-xl bg-bart-surface border border-bart-border flex items-center gap-3.5">
                         <div class="w-10 h-10 rounded-xl bg-bart-turquoise/15 text-bart-turquoise flex items-center justify-center flex-shrink-0">
                             <i class="fa-solid fa-envelope"></i>
@@ -351,7 +342,7 @@
                         </div>
                     </div>
                     <div class="p-4 rounded-xl bg-bart-surface border border-bart-border flex items-center gap-3.5">
-                        <div class="w-10 h-10 rounded-xl bg-bart-orange/15 text-bart-orange flex items-center justify-center flex-shrink-0">
+                        <div class="w-10 h-10 rounded-xl bg-bart-magenta/15 text-bart-magenta flex items-center justify-center flex-shrink-0">
                             <i class="fa-solid fa-phone"></i>
                         </div>
                         <div>
@@ -361,23 +352,25 @@
                     </div>
                 </div>
 
+                <div id="contact-social-links" class="mb-8 flex flex-wrap items-center gap-3"></div>
+
                 <div class="bg-bart-card border border-bart-border rounded-2xl p-6 sm:p-8">
                     <form onsubmit="submitContactForm(event)" class="space-y-5">
                         <div class="grid sm:grid-cols-2 gap-5">
                             <div>
                                 <label class="block text-sm text-gray-300 mb-1.5">Naam *</label>
-                                <input type="text" required class="w-full px-4 py-3 rounded-xl bg-bart-surface border border-bart-border text-white focus:outline-none focus:border-bart-orange" placeholder="Jouw naam">
+                                <input type="text" required class="w-full px-4 py-3 rounded-xl bg-bart-surface border border-bart-border text-white focus:outline-none focus:border-bart-turquoise" placeholder="Jouw naam">
                             </div>
                             <div>
                                 <label class="block text-sm text-gray-300 mb-1.5">E-mailadres *</label>
-                                <input type="email" required class="w-full px-4 py-3 rounded-xl bg-bart-surface border border-bart-border text-white focus:outline-none focus:border-bart-orange" placeholder="naam@voorbeeld.nl">
+                                <input type="email" required class="w-full px-4 py-3 rounded-xl bg-bart-surface border border-bart-border text-white focus:outline-none focus:border-bart-turquoise" placeholder="naam@voorbeeld.nl">
                             </div>
                         </div>
                         <div>
                             <label class="block text-sm text-gray-300 mb-1.5">Bericht *</label>
-                            <textarea rows="4" required class="w-full px-4 py-3 rounded-xl bg-bart-surface border border-bart-border text-white focus:outline-none focus:border-bart-orange" placeholder="Welk kunstwerk interesseert je of wil je meer info over ophalen/verzending op aanvraag?"></textarea>
+                            <textarea rows="4" required class="w-full px-4 py-3 rounded-xl bg-bart-surface border border-bart-border text-white focus:outline-none focus:border-bart-turquoise" placeholder="Welk kunstwerk interesseert je of wil je meer info over ophalen of levering op aanvraag?"></textarea>
                         </div>
-                        <button type="submit" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold hover:opacity-95 transition-opacity">
+                        <button type="submit" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-bart-magenta via-bart-red to-bart-orange text-white font-bold hover:opacity-95 transition-opacity">
                             Bericht versturen
                         </button>
                     </form>
@@ -390,7 +383,7 @@
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <h1 class="font-display font-bold text-4xl text-white mb-2">Aanvraag &amp; Reserveren</h1>
                 <p class="text-gray-400 mb-8">
-                    Elk kunstwerk is uniek (1/1). Bestellingen verlopen op aanvraag en ophalen gebeurt in overleg (verzending eventueel op aanvraag). Na je aanvraag ontvang je een e-mail van <strong class="text-bart-turquoise">b.artorderssystem@gmail.com</strong> om te bevestigen en meer info te ontvangen. Betalen doe je plaatselijk bij het ophalen.
+                    Elk kunstwerk is uniek (1/1). Bestellingen verlopen op aanvraag en ophalen gebeurt in overleg. Vink je <strong class="text-white">Levering op aanvraag</strong> aan, dan wordt de levering verder via e-mail (<strong class="text-bart-turquoise">b.artorderssystem@gmail.com</strong>) besproken. Na je aanvraag ontvang je een e-mail om te bevestigen en meer info te krijgen; betalen doe je plaatselijk bij het ophalen.
                 </p>
                 <div id="cart-container" class="grid lg:grid-cols-12 gap-8"></div>
             </div>
@@ -413,16 +406,16 @@
                             <label for="admin-password" class="block text-xs font-semibold text-gray-300 mb-1.5">Wachtwoord</label>
                             <input type="password" id="admin-password" autocomplete="new-password" required placeholder="Vul wachtwoord in" class="w-full px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bart-turquoise">
                         </div>
-                        <button type="submit" id="admin-login-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold text-sm hover:opacity-95 transition-opacity">
+                        <button type="submit" id="admin-login-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-bart-magenta via-bart-red to-bart-orange text-white font-bold text-sm hover:opacity-95 transition-opacity">
                             Inloggen
                         </button>
                     </form>
                     <p id="admin-login-error" class="hidden text-xs text-bart-red mt-3 text-center"></p>
                 </div>
 
-                <!-- Beheeromgeving -->
+                <!-- Beheeromgeving met tabs -->
                 <div id="admin-dashboard-panel" class="hidden">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-bart-border pb-6 mb-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-bart-border pb-6 mb-6">
                         <div>
                             <div class="flex flex-wrap items-center gap-3">
                                 <h1 class="font-display font-bold text-3xl sm:text-4xl text-white">Beheer</h1>
@@ -433,7 +426,7 @@
                             <p class="text-sm text-gray-400 mt-1">Ingelogd als <strong id="admin-active-email" class="text-white"></strong>.</p>
                         </div>
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="navigate('galerij')" class="px-4 py-2.5 rounded-xl bg-bart-card border border-bart-border text-white font-bold text-xs hover:border-bart-orange transition-colors">
+                            <button type="button" onclick="navigate('galerij')" class="px-4 py-2.5 rounded-xl bg-bart-card border border-bart-border text-white font-bold text-xs hover:border-bart-turquoise transition-colors">
                                 Bekijk galerij →
                             </button>
                             <button type="button" onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-gray-300 font-semibold text-xs hover:text-bart-red transition-colors">
@@ -442,165 +435,231 @@
                         </div>
                     </div>
 
-                    <!-- Voorpagina: kies 3 kunstwerken -->
-                    <div class="bg-bart-card border border-bart-border rounded-2xl p-6 mb-6">
-                        <div class="mb-4">
-                            <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
-                                <i class="fa-solid fa-images text-bart-turquoise"></i>
-                                Voorpagina — kies 3 kunstwerken
-                            </h2>
-                            <p class="text-xs text-gray-400 mt-1">
-                                Kies welke 3 kunstwerken in de uitgelichte kaders op de homepagina staan.
-                            </p>
-                        </div>
-                        <div id="admin-featured-selectors" class="grid sm:grid-cols-3 gap-4"></div>
+                    <!-- Beheer Tabs -->
+                    <div class="flex flex-wrap items-center gap-2 mb-8 border-b border-bart-border pb-4">
+                        <button type="button" onclick="switchAdminTab('artworks')" data-admin-tab="artworks" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-bart-turquoise text-bart-bg transition-all">
+                            <i class="fa-solid fa-palette mr-1.5"></i> Kunstwerken
+                        </button>
+                        <button type="button" onclick="switchAdminTab('orders')" data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-bart-card border border-bart-border text-gray-300 hover:text-white transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-bell"></i> Aanvragen &amp; Ophalen
+                            <span id="admin-tab-orders-badge" class="hidden px-1.5 py-0.5 rounded-full bg-bart-orange text-white text-[10px] font-bold">0</span>
+                        </button>
+                        <button type="button" onclick="switchAdminTab('homepage-promos')" data-admin-tab="homepage-promos" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-bart-card border border-bart-border text-gray-300 hover:text-white transition-all">
+                            <i class="fa-solid fa-tag mr-1.5"></i> Voorpagina &amp; Promo's
+                        </button>
+                        <button type="button" onclick="switchAdminTab('media-settings')" data-admin-tab="media-settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-bart-card border border-bart-border text-gray-300 hover:text-white transition-all">
+                            <i class="fa-solid fa-share-nodes mr-1.5"></i> Sociale media &amp; Prijzen
+                        </button>
                     </div>
 
-                    <!-- Promo's toevoegen & beheren -->
-                    <div class="bg-bart-card border border-bart-border rounded-2xl p-6 mb-6">
-                        <div class="mb-4">
-                            <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
-                                <i class="fa-solid fa-tag text-bart-orange"></i>
-                                Promo's toevoegen &amp; beheren
-                            </h2>
-                            <p class="text-xs text-gray-400 mt-1">
-                                Voeg acties toe (korting in % of vast bedrag in €) en schakel ze aan of uit.
-                            </p>
+                    <!-- TAB 1: KUNSTWERKEN -->
+                    <div id="admin-tab-artworks" class="admin-tab-panel active">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
+                                <p class="text-xs text-gray-400 uppercase tracking-wider">Totaal Werken</p>
+                                <p id="stat-total" class="font-display font-bold text-3xl text-white mt-1">0</p>
+                            </div>
+                            <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
+                                <p class="text-xs text-gray-400 uppercase tracking-wider">Te koop</p>
+                                <p id="stat-available" class="font-display font-bold text-3xl text-emerald-400 mt-1">0</p>
+                            </div>
+                            <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
+                                <p class="text-xs text-gray-400 uppercase tracking-wider">Gereserveerd</p>
+                                <p id="stat-reserved" class="font-display font-bold text-3xl text-bart-orange mt-1">0</p>
+                            </div>
+                            <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
+                                <p class="text-xs text-gray-400 uppercase tracking-wider">Verkocht</p>
+                                <p id="stat-sold" class="font-display font-bold text-3xl text-bart-red mt-1">0</p>
+                            </div>
                         </div>
 
-                        <form onsubmit="addPromoAdmin(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
-                            <input type="text" id="promo-label" required placeholder="Naam (bijv. Lente-actie)" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <select id="promo-type" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                                <option value="percent">Korting in %</option>
-                                <option value="fixed">Korting in €</option>
-                            </select>
-                            <input type="number" id="promo-value" required min="0.01" step="0.01" placeholder="Waarde (bijv. 10)" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <select id="promo-category" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                                <option value="Alle">Alle series</option>
-                                <option value="Amour">Alleen Amour</option>
-                                <option value="Knight">Alleen Knight</option>
-                                <option value="Astronaut">Alleen Astronaut</option>
-                                <option value="Overig">Alleen Overig</option>
-                            </select>
-                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-bart-orange text-white font-bold text-sm hover:opacity-95 transition-opacity">
-                                + Promo toevoegen
-                            </button>
-                        </form>
+                        <div class="bg-bart-card border border-bart-border rounded-2xl overflow-hidden mb-10">
+                            <div class="p-5 border-b border-bart-border flex items-center justify-between">
+                                <h2 class="font-display font-bold text-lg text-white">Kunstwerken beheren</h2>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm min-w-[820px]">
+                                    <thead class="bg-bart-surface text-gray-400 text-xs uppercase">
+                                        <tr>
+                                            <th class="px-5 py-3">Kunstwerk</th>
+                                            <th class="px-5 py-3">Serie</th>
+                                            <th class="px-5 py-3">Prijs (€)</th>
+                                            <th class="px-5 py-3">Status</th>
+                                            <th class="px-5 py-3">Eigen foto</th>
+                                            <th class="px-5 py-3 text-right">Bewerkingen</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-artworks-table" class="divide-y divide-bart-border"></tbody>
+                                </table>
+                            </div>
+                        </div>
 
-                        <div id="admin-promos-list" class="space-y-2.5"></div>
+                        <div class="bg-bart-card border border-bart-border rounded-2xl p-6">
+                            <h2 class="font-display font-bold text-xl text-white mb-4">+ Nieuw kunstwerk toevoegen</h2>
+                            <form onsubmit="addArtworkAdmin(event)" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <input type="text" id="new-title" required placeholder="Titel (bijv. Astronaut IV)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <select id="new-category" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                    <option value="Amour">Serie: Amour</option>
+                                    <option value="Knight">Serie: Knight</option>
+                                    <option value="Astronaut">Serie: Astronaut</option>
+                                    <option value="Overig">Overig</option>
+                                </select>
+                                <input type="number" id="new-price" required min="0" step="0.01" placeholder="Prijs (€)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <select id="new-status" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                    <option value="Beschikbaar">Te koop (Beschikbaar)</option>
+                                    <option value="Gereserveerd">Gereserveerd</option>
+                                    <option value="Verkocht">Verkocht</option>
+                                </select>
+                                <input type="text" id="new-dimensions" placeholder="Afmetingen (bijv. 50 x 70 cm)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <input type="text" id="new-technique" placeholder="Techniek (bijv. Airbrush & Stencil)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 cursor-pointer">
+                                    <input type="checkbox" id="new-has-frame" class="rounded accent-bart-turquoise">
+                                    <span>Kader inbegrepen (optioneel)</span>
+                                </label>
+                                <input type="text" id="new-description" placeholder="Beschrijving (optioneel)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <input type="file" id="new-photo-file" accept="image/*" class="px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold sm:col-span-2 lg:col-span-3">
+                                <button type="submit" class="px-6 py-2.5 rounded-xl bg-bart-orange text-white font-bold text-sm hover:opacity-90 transition-opacity">
+                                    Toevoegen
+                                </button>
+                            </form>
+                        </div>
                     </div>
 
-                    <!-- Kaderprijs instellen -->
-                    <div class="bg-bart-card border border-bart-turquoise/40 rounded-2xl p-6 mb-8">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
+                    <!-- TAB 2: AANVRAGEN & OPHALEN -->
+                    <div id="admin-tab-orders" class="admin-tab-panel">
+                        <div id="admin-notifications-section" class="bg-bart-card border border-bart-orange/40 rounded-2xl p-6">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                                        <i class="fa-solid fa-bell text-bart-orange"></i>
+                                        Aanvragen &amp; Ophalen
+                                    </h2>
+                                    <p class="text-xs text-gray-400 mt-0.5">
+                                        Aanvragen zetten het kunstwerk op Gereserveerd. Als een klant <strong>Levering op aanvraag</strong> aanvinkt, wordt dat hier specifiek vermeld en verder via e-mail (<strong class="text-white">b.artorderssystem@gmail.com</strong>) besproken; anders geldt ophalen in overleg en betalen bij het ophalen.
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="markAllOrdersRead()" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise transition-colors">
+                                        Alles als gelezen markeren
+                                    </button>
+                                    <button type="button" onclick="loadOrdersAdmin()" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-white transition-colors">
+                                        <i class="fa-solid fa-rotate-right mr-1"></i> Vernieuwen
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="admin-orders-list" class="space-y-3 text-sm text-gray-300">
+                                <p class="text-xs text-gray-400">Aanvragen laden...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: VOORPAGINA & PROMO'S -->
+                    <div id="admin-tab-homepage-promos" class="admin-tab-panel space-y-6">
+                        <div class="bg-bart-card border border-bart-border rounded-2xl p-6">
+                            <div class="mb-4">
                                 <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-border-all text-bart-turquoise"></i>
-                                    Prijs voor een kader
+                                    <i class="fa-solid fa-images text-bart-turquoise"></i>
+                                    Voorpagina — kies 3 kunstwerken
                                 </h2>
                                 <p class="text-xs text-gray-400 mt-1">
-                                    Bepaal hier hoeveel een optioneel kader kost. Kopers kiezen zelf of ze een kader toevoegen of niet.
+                                    Kies welke 3 kunstwerken in de uitgelichte kaders op de homepagina staan.
                                 </p>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-gray-300 font-semibold">€</span>
-                                <input type="number" id="admin-frame-price-input" min="0" step="0.01" value="15.00" onchange="updateFramePriceAdmin(this.value)" class="w-28 px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm font-bold text-white focus:outline-none focus:border-bart-turquoise">
-                            </div>
+                            <div id="admin-featured-selectors" class="grid sm:grid-cols-3 gap-4"></div>
                         </div>
-                    </div>
 
-                    <!-- Meldingen & Aanvragen -->
-                    <div id="admin-notifications-section" class="bg-bart-card border border-bart-orange/40 rounded-2xl p-6 mb-8">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                            <div>
+                        <div class="bg-bart-card border border-bart-border rounded-2xl p-6">
+                            <div class="mb-4">
                                 <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-bell text-bart-orange"></i>
-                                    Aanvragen &amp; Ophalen
+                                    <i class="fa-solid fa-tag text-bart-orange"></i>
+                                    Promo's toevoegen &amp; beheren
                                 </h2>
-                                <p class="text-xs text-gray-400 mt-0.5">Aanvragen zetten het kunstwerk op Gereserveerd (ophalen in overleg; verzending eventueel op aanvraag; bevestiging en info via e-mail van b.artorderssystem@gmail.com; betaling plaatselijk bij het ophalen).</p>
+                                <p class="text-xs text-gray-400 mt-1">
+                                    Voeg acties toe (korting in % of vast bedrag in €) en schakel ze aan of uit.
+                                </p>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="markAllOrdersRead()" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise transition-colors">
-                                    Alles als gelezen markeren
+
+                            <form onsubmit="addPromoAdmin(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+                                <input type="text" id="promo-label" required placeholder="Naam (bijv. Lente-actie)" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <select id="promo-type" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                    <option value="percent">Korting in %</option>
+                                    <option value="fixed">Korting in €</option>
+                                </select>
+                                <input type="number" id="promo-value" required min="0.01" step="0.01" placeholder="Waarde (bijv. 10)" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <select id="promo-category" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                    <option value="Alle">Alle series</option>
+                                    <option value="Amour">Alleen Amour</option>
+                                    <option value="Knight">Alleen Knight</option>
+                                    <option value="Astronaut">Alleen Astronaut</option>
+                                    <option value="Overig">Alleen Overig</option>
+                                </select>
+                                <button type="submit" class="px-4 py-2.5 rounded-xl bg-bart-orange text-white font-bold text-sm hover:opacity-95 transition-opacity">
+                                    + Promo toevoegen
                                 </button>
-                                <button type="button" onclick="loadOrdersAdmin()" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-white transition-colors">
-                                    <i class="fa-solid fa-rotate-right mr-1"></i> Vernieuwen
-                                </button>
+                            </form>
+
+                            <div id="admin-promos-list" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: SOCIALE MEDIA & PRIJZEN -->
+                    <div id="admin-tab-media-settings" class="admin-tab-panel space-y-6">
+                        <div class="bg-bart-card border border-bart-turquoise/40 rounded-2xl p-6">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                                        <i class="fa-solid fa-border-all text-bart-turquoise"></i>
+                                        Prijs voor een kader
+                                    </h2>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        Bepaal hier hoeveel een optioneel kader kost. Kopers kiezen zelf of ze een kader toevoegen of niet.
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-gray-300 font-semibold">€</span>
+                                    <input type="number" id="admin-frame-price-input" min="0" step="0.01" value="15.00" onchange="updateFramePriceAdmin(this.value)" class="w-28 px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm font-bold text-white focus:outline-none focus:border-bart-turquoise">
+                                </div>
                             </div>
                         </div>
-                        <div id="admin-orders-list" class="space-y-3 text-sm text-gray-300">
-                            <p class="text-xs text-gray-400">Aanvragen laden...</p>
-                        </div>
-                    </div>
 
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                        <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
-                            <p class="text-xs text-gray-400 uppercase tracking-wider">Totaal Werken</p>
-                            <p id="stat-total" class="font-display font-bold text-3xl text-white mt-1">0</p>
-                        </div>
-                        <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
-                            <p class="text-xs text-gray-400 uppercase tracking-wider">Te koop</p>
-                            <p id="stat-available" class="font-display font-bold text-3xl text-emerald-400 mt-1">0</p>
-                        </div>
-                        <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
-                            <p class="text-xs text-gray-400 uppercase tracking-wider">Gereserveerd</p>
-                            <p id="stat-reserved" class="font-display font-bold text-3xl text-bart-orange mt-1">0</p>
-                        </div>
-                        <div class="bg-bart-card border border-bart-border rounded-2xl p-5">
-                            <p class="text-xs text-gray-400 uppercase tracking-wider">Verkocht</p>
-                            <p id="stat-sold" class="font-display font-bold text-3xl text-bart-red mt-1">0</p>
-                        </div>
-                    </div>
+                        <div class="bg-bart-card border border-bart-magenta/40 rounded-2xl p-6">
+                            <div class="mb-4">
+                                <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-share-nodes text-bart-magenta"></i>
+                                    Sociale media &amp; logo-afbeelding
+                                </h2>
+                                <p class="text-xs text-gray-400 mt-1">
+                                    Voeg je social media-kanalen toe of pas ze aan (ze verschijnen in de footer en op de Contact-pagina). Je kunt hier ook optioneel een URL naar het nieuwe b-art logo instellen.
+                                </p>
+                            </div>
 
-                    <div class="bg-bart-card border border-bart-border rounded-2xl overflow-hidden mb-10">
-                        <div class="p-5 border-b border-bart-border flex items-center justify-between">
-                            <h2 class="font-display font-bold text-lg text-white">Kunstwerken beheren</h2>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm min-w-[820px]">
-                                <thead class="bg-bart-surface text-gray-400 text-xs uppercase">
-                                    <tr>
-                                        <th class="px-5 py-3">Kunstwerk</th>
-                                        <th class="px-5 py-3">Serie</th>
-                                        <th class="px-5 py-3">Prijs (€)</th>
-                                        <th class="px-5 py-3">Status</th>
-                                        <th class="px-5 py-3">Eigen foto</th>
-                                        <th class="px-5 py-3 text-right">Bewerkingen</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="admin-artworks-table" class="divide-y divide-bart-border"></tbody>
-                            </table>
-                        </div>
-                    </div>
+                            <div class="mb-6 p-4 rounded-xl bg-bart-surface border border-bart-border">
+                                <label for="admin-logo-url-input" class="block text-xs font-bold text-gray-300 mb-1.5">Logo-afbeelding URL (optioneel)</label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="admin-logo-url-input" placeholder="Bijv. https://.../b-art-logo.jpg of laat leeg voor ingebouwd b-art logo" class="flex-grow px-3.5 py-2 rounded-xl bg-bart-card border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
+                                    <button type="button" onclick="saveLogoUrlAdmin()" class="px-4 py-2 rounded-xl bg-bart-turquoise text-bart-bg font-bold text-xs hover:opacity-95 transition-opacity">
+                                        Logo opslaan
+                                    </button>
+                                </div>
+                            </div>
 
-                    <div class="bg-bart-card border border-bart-border rounded-2xl p-6">
-                        <h2 class="font-display font-bold text-xl text-white mb-4">+ Nieuw kunstwerk toevoegen</h2>
-                        <form onsubmit="addArtworkAdmin(event)" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <input type="text" id="new-title" required placeholder="Titel (bijv. Astronaut IV)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <select id="new-category" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                                <option value="Amour">Serie: Amour</option>
-                                <option value="Knight">Serie: Knight</option>
-                                <option value="Astronaut">Serie: Astronaut</option>
-                                <option value="Overig">Overig</option>
-                            </select>
-                            <input type="number" id="new-price" required min="0" step="0.01" placeholder="Prijs (€)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <select id="new-status" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                                <option value="Beschikbaar">Te koop (Beschikbaar)</option>
-                                <option value="Gereserveerd">Gereserveerd</option>
-                                <option value="Verkocht">Verkocht</option>
-                            </select>
-                            <input type="text" id="new-dimensions" placeholder="Afmetingen (bijv. 50 x 70 cm)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <input type="text" id="new-technique" placeholder="Techniek (bijv. Airbrush & Stencil)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 cursor-pointer">
-                                <input type="checkbox" id="new-has-frame" class="rounded accent-bart-orange">
-                                <span>Kader inbegrepen (optioneel)</span>
-                            </label>
-                            <input type="text" id="new-description" placeholder="Beschrijving (optioneel)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                            <input type="file" id="new-photo-file" accept="image/*" class="px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold sm:col-span-2 lg:col-span-3">
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-bart-orange text-white font-bold text-sm hover:opacity-90 transition-opacity">
-                                Toevoegen
-                            </button>
-                        </form>
+                            <form onsubmit="addSocialAdmin(event)" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                                <select id="social-platform" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                    <option value="Instagram">Instagram</option>
+                                    <option value="TikTok">TikTok</option>
+                                    <option value="YouTube">YouTube</option>
+                                    <option value="Facebook">Facebook</option>
+                                    <option value="Overig">Overig kanaal</option>
+                                </select>
+                                <input type="text" id="social-label" required placeholder="Naam / @handle (bijv. @b.art.studio)" class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <input type="url" id="social-url" required placeholder="https://..." class="px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                <button type="submit" class="px-4 py-2.5 rounded-xl bg-bart-magenta text-white font-bold text-sm hover:opacity-95 transition-opacity">
+                                    + Kanaal toevoegen
+                                </button>
+                            </form>
+
+                            <div id="admin-socials-list" class="space-y-2.5"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -610,18 +669,24 @@
 
     <!-- ==================== FOOTER ==================== -->
     <footer class="bg-bart-surface border-t border-bart-border py-10 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
-            <div>
-                <span class="font-display font-bold italic text-white text-lg">B-art</span>
-                <span class="ml-2 text-xs">• Handgespoten. Eigenzinnig. Uniek.</span>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg overflow-hidden bg-bart-card border border-bart-border flex items-center justify-center flex-shrink-0" id="footer-logo-box"></div>
+                    <div>
+                        <span class="font-display font-bold text-white text-lg">b-art</span>
+                        <span class="ml-2 text-xs">• Handgespoten. Eigenzinnig. Uniek.</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs">
+                    <a href="mailto:b.artorderssystem@gmail.com" class="hover:text-white transition-colors">b.artorderssystem@gmail.com</a>
+                    <a href="tel:+320478726090" class="hover:text-white transition-colors">+32 0478726090</a>
+                    <button type="button" onclick="navigate('galerij')" class="hover:text-white transition-colors">Galerij</button>
+                    <button type="button" onclick="navigate('contact')" class="hover:text-white transition-colors">Contact</button>
+                </div>
+                <p class="text-xs text-gray-500">© 2026 b-art Studio</p>
             </div>
-            <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs">
-                <a href="mailto:b.artorderssystem@gmail.com" class="hover:text-white transition-colors">b.artorderssystem@gmail.com</a>
-                <a href="tel:+320478726090" class="hover:text-white transition-colors">+32 0478726090</a>
-                <button type="button" onclick="navigate('galerij')" class="hover:text-white transition-colors">Galerij</button>
-                <button type="button" onclick="navigate('contact')" class="hover:text-white transition-colors">Contact</button>
-            </div>
-            <p class="text-xs text-gray-500">© 2026 B-art Studio</p>
+            <div id="footer-social-links" class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2 border-t border-bart-border/50"></div>
         </div>
     </footer>
 
@@ -632,11 +697,11 @@
 
     <!-- ==================== FULLSCREEN FOTO MODAL ==================== -->
     <div id="fullscreen-photo-modal" class="hidden fixed inset-0 z-[120] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeFullscreenPhoto()">
-        <button type="button" onclick="closeFullscreenPhoto()" class="fixed top-5 right-5 z-[125] w-11 h-11 rounded-full bg-bart-card border border-bart-border text-white hover:border-bart-orange flex items-center justify-center shadow-xl" aria-label="Sluit fullscreen">
+        <button type="button" onclick="closeFullscreenPhoto()" class="fixed top-5 right-5 z-[125] w-11 h-11 rounded-full bg-bart-card border border-bart-border text-white hover:border-bart-turquoise flex items-center justify-center shadow-xl" aria-label="Sluit fullscreen">
             <i class="fa-solid fa-xmark text-lg"></i>
         </button>
         <div id="fullscreen-photo-stage" class="max-w-5xl max-h-[88vh] w-full h-full flex flex-col items-center justify-center gap-3" onclick="event.stopPropagation()">
-            <div id="fullscreen-photo-frame" class="h-full max-h-[80vh] aspect-[3/4] bg-[#111114] p-3 rounded-xl border-[8px] border-[#232329] shadow-2xl overflow-hidden flex items-center justify-center"></div>
+            <div id="fullscreen-photo-frame" class="h-full max-h-[80vh] aspect-[3/4] bg-[#111116] p-3 rounded-xl border-[8px] border-[#272738] shadow-2xl overflow-hidden flex items-center justify-center"></div>
             <p id="fullscreen-photo-caption" class="text-sm text-gray-300 font-medium text-center"></p>
         </div>
     </div>
@@ -679,7 +744,7 @@
                     </div>
                 </div>
                 <label class="flex items-center gap-2.5 text-sm text-gray-200 cursor-pointer">
-                    <input type="checkbox" id="edit-art-has-frame" class="rounded accent-bart-orange">
+                    <input type="checkbox" id="edit-art-has-frame" class="rounded accent-bart-turquoise">
                     <span>Kader toevoegen (optioneel)</span>
                 </label>
                 <div>
@@ -711,13 +776,18 @@
         const FRAME_PRICE_SETTING_KEY = "frame_price_euro";
         const FEATURED_ARTWORKS_KEY = "featured_artworks_3";
         const PROMOS_SETTING_KEY = "promos_list";
+        const SOCIALS_SETTING_KEY = "socials_list";
+        const LOGO_URL_SETTING_KEY = "logo_image_url";
 
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let currentUser = null;
         let adminOrders = [];
+        let activeAdminTab = 'artworks';
         let framePriceEuro = Number(localStorage.getItem('bart_frame_price_2026')) || 15;
         let featuredArtworkIds = JSON.parse(localStorage.getItem('bart_featured_3_2026') || '[]');
         let promos = JSON.parse(localStorage.getItem('bart_promos_2026') || '[]');
+        let socials = JSON.parse(localStorage.getItem('bart_socials_2026') || '[]');
+        let customLogoUrl = localStorage.getItem('bart_logo_url_2026') || '';
 
         function isOwnerSignedIn() {
             return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
@@ -734,6 +804,188 @@
 
         function formatEuro(amount) {
             return Number(amount || 0).toFixed(2);
+        }
+
+        function getBrandLogoHTML() {
+            if (customLogoUrl && customLogoUrl.trim() !== '') {
+                return `<img src="${escapeHtml(customLogoUrl.trim())}" alt="b-art logo" class="w-full h-full object-contain">`;
+            }
+            return `
+                <svg viewBox="0 0 220 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="bSplashGrad" cx="35%" cy="55%" r="55%">
+                            <stop offset="0%" stop-color="#e879f9" stop-opacity="0.95"/>
+                            <stop offset="55%" stop-color="#9333ea" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#09090d" stop-opacity="0"/>
+                        </radialGradient>
+                        <radialGradient id="cSplashGrad" cx="72%" cy="55%" r="55%">
+                            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.95"/>
+                            <stop offset="60%" stop-color="#0284c7" stop-opacity="0.5"/>
+                            <stop offset="100%" stop-color="#09090d" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="220" height="140" fill="#09090d"/>
+                    <circle cx="75" cy="76" r="56" fill="url(#bSplashGrad)"/>
+                    <circle cx="148" cy="76" r="54" fill="url(#cSplashGrad)"/>
+                    <polygon points="48,22 76,34 62,56" fill="#a855f7" opacity="0.75"/>
+                    <polygon points="155,24 185,36 168,58" fill="#06b6d4" opacity="0.75"/>
+                    <polygon points="56,118 86,102 74,128" fill="#ec4899" opacity="0.75"/>
+                    <polygon points="134,116 166,104 152,130" fill="#22d3ee" opacity="0.75"/>
+                    <g transform="translate(116, 20) rotate(-18)">
+                        <path d="M12,18 L48,18 L52,25 L12,25 Z" fill="#cbd5e1" stroke="#09090d" stroke-width="2.5"/>
+                        <ellipse cx="22" cy="11" rx="9" ry="7" fill="#e2e8f0" stroke="#09090d" stroke-width="2.5"/>
+                        <rect x="24" y="25" width="7" height="11" fill="#94a3b8" stroke="#09090d" stroke-width="2"/>
+                        <path d="M12,21 L-24,38 L-10,24 Z" fill="#22d3ee" opacity="0.8"/>
+                    </g>
+                    <text x="110" y="92" font-family="'Space Grotesk', Arial, sans-serif" font-weight="900" font-size="48" fill="#ffffff" stroke="#09090d" stroke-width="7" paint-order="stroke" text-anchor="middle" letter-spacing="-1.5">b-art</text>
+                    <rect x="78" y="72" width="16" height="6" rx="2" fill="#22d3ee"/>
+                </svg>
+            `;
+        }
+
+        function renderBrandLogos() {
+            const hBox = document.getElementById('header-logo-box');
+            const fBox = document.getElementById('footer-logo-box');
+            const heroBox = document.getElementById('hero-brand-logo');
+            const urlInp = document.getElementById('admin-logo-url-input');
+            const html = getBrandLogoHTML();
+            if (hBox) hBox.innerHTML = html;
+            if (fBox) fBox.innerHTML = html;
+            if (heroBox) heroBox.innerHTML = html;
+            if (urlInp && document.activeElement !== urlInp) urlInp.value = customLogoUrl;
+        }
+
+        function getSocialIconClass(platform) {
+            const p = String(platform || '').toLowerCase();
+            if (p.includes('insta')) return 'fa-brands fa-instagram';
+            if (p.includes('tiktok')) return 'fa-brands fa-tiktok';
+            if (p.includes('youtube')) return 'fa-brands fa-youtube';
+            if (p.includes('face')) return 'fa-brands fa-facebook';
+            return 'fa-solid fa-link';
+        }
+
+        function renderSocialsPublic() {
+            const footerEl = document.getElementById('footer-social-links');
+            const contactEl = document.getElementById('contact-social-links');
+
+            if (!socials || socials.length === 0) {
+                if (footerEl) footerEl.innerHTML = '';
+                if (contactEl) contactEl.innerHTML = '';
+                return;
+            }
+
+            const linksHtml = socials.map(s => `
+                <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-bart-card border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise hover:border-bart-turquoise/60 transition-all">
+                    <i class="${getSocialIconClass(s.platform)} text-bart-magenta"></i>
+                    <span>${escapeHtml(s.label || s.platform)}</span>
+                </a>
+            `).join('');
+
+            if (footerEl) footerEl.innerHTML = linksHtml;
+            if (contactEl) {
+                contactEl.innerHTML = `
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-400 mr-1">Sociale media:</span>
+                    ${linksHtml}
+                `;
+            }
+        }
+
+        function renderSocialsAdmin() {
+            const listEl = document.getElementById('admin-socials-list');
+            if (!listEl) return;
+
+            if (!socials || socials.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-gray-400">Nog geen social media-kanalen toegevoegd.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = socials.map(s => `
+                <div class="p-3.5 rounded-xl bg-bart-surface border border-bart-border flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <i class="${getSocialIconClass(s.platform)} text-bart-turquoise"></i>
+                        <strong class="text-sm text-white">${escapeHtml(s.platform)}</strong>
+                        <span class="text-xs text-bart-magenta font-semibold">${escapeHtml(s.label)}</span>
+                        <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-gray-400 underline truncate max-w-[240px]">${escapeHtml(s.url)}</a>
+                    </div>
+                    <button type="button" onclick="deleteSocialAdmin('${s.id}')" class="px-3 py-1.5 rounded-lg bg-bart-card border border-bart-border text-xs text-gray-400 hover:text-bart-red" title="Verwijderen">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function saveSocialsSetting() {
+            localStorage.setItem('bart_socials_2026', JSON.stringify(socials));
+            try {
+                await sbClient
+                    .from('studio_settings')
+                    .upsert([{ key: SOCIALS_SETTING_KEY, value: JSON.stringify(socials), updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            } catch (e) {
+                // Lokale waarde blijft bewaard
+            }
+        }
+
+        async function addSocialAdmin(e) {
+            e.preventDefault();
+            if (!isOwnerSignedIn()) return;
+            const platform = document.getElementById('social-platform')?.value || 'Instagram';
+            const label = (document.getElementById('social-label')?.value || '').trim();
+            const url = (document.getElementById('social-url')?.value || '').trim();
+            if (!label || !url) return;
+
+            socials.push({
+                id: String(Date.now()),
+                platform,
+                label,
+                url
+            });
+
+            e.target.reset();
+            await saveSocialsSetting();
+            renderSocialsAdmin();
+            renderSocialsPublic();
+            showToast(`${platform} toegevoegd.`, 'fa-share-nodes');
+        }
+
+        async function deleteSocialAdmin(id) {
+            if (!isOwnerSignedIn()) return;
+            socials = socials.filter(s => String(s.id) !== String(id));
+            await saveSocialsSetting();
+            renderSocialsAdmin();
+            renderSocialsPublic();
+            showToast('Social media-kanaal verwijderd.', 'fa-trash');
+        }
+
+        async function saveLogoUrlAdmin() {
+            if (!isOwnerSignedIn()) return;
+            const val = (document.getElementById('admin-logo-url-input')?.value || '').trim();
+            customLogoUrl = val;
+            localStorage.setItem('bart_logo_url_2026', customLogoUrl);
+            try {
+                await sbClient
+                    .from('studio_settings')
+                    .upsert([{ key: LOGO_URL_SETTING_KEY, value: customLogoUrl, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            } catch (e) {
+                // Lokale waarde blijft bewaard
+            }
+            renderBrandLogos();
+            showToast(customLogoUrl ? 'Logo-afbeelding opgeslagen.' : 'Standaard b-art logo ingesteld.', 'fa-image');
+        }
+
+        function switchAdminTab(tabName) {
+            activeAdminTab = tabName;
+            document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('admin-tab-' + tabName);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-admin-tab') === tabName;
+                if (isActive) {
+                    btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-bart-turquoise text-bart-bg transition-all flex items-center gap-1.5';
+                } else {
+                    btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-bart-card border border-bart-border text-gray-300 hover:text-white transition-all flex items-center gap-1.5';
+                }
+            });
         }
 
         function getActivePromoForArtwork(art) {
@@ -809,7 +1061,7 @@
             showToast(`Kaderprijs ingesteld op €${formatEuro(framePriceEuro)}.`, 'fa-border-all');
         }
 
-        async function loadFeaturedAndPromosSettings() {
+        async function loadStudioExtraSettings() {
             try {
                 const { data: featRow } = await sbClient
                     .from('studio_settings')
@@ -843,6 +1095,40 @@
             } catch (e) {
                 // Gebruik lokale promo's
             }
+
+            try {
+                const { data: socialRow } = await sbClient
+                    .from('studio_settings')
+                    .select('value')
+                    .eq('key', SOCIALS_SETTING_KEY)
+                    .maybeSingle();
+                if (socialRow && socialRow.value) {
+                    const parsedSocials = JSON.parse(socialRow.value);
+                    if (Array.isArray(parsedSocials)) {
+                        socials = parsedSocials;
+                        localStorage.setItem('bart_socials_2026', JSON.stringify(socials));
+                    }
+                }
+            } catch (e) {
+                // Gebruik lokale socials
+            }
+
+            try {
+                const { data: logoRow } = await sbClient
+                    .from('studio_settings')
+                    .select('value')
+                    .eq('key', LOGO_URL_SETTING_KEY)
+                    .maybeSingle();
+                if (logoRow && typeof logoRow.value === 'string') {
+                    customLogoUrl = logoRow.value;
+                    localStorage.setItem('bart_logo_url_2026', customLogoUrl);
+                }
+            } catch (e) {
+                // Gebruik lokale logo-url
+            }
+
+            renderBrandLogos();
+            renderSocialsPublic();
         }
 
         async function updateFeaturedSlot(slotIndex, artworkId) {
@@ -1031,7 +1317,7 @@
                     <ellipse cx="192" cy="312" rx="11" ry="4"/>
                     <ellipse cx="211" cy="312" rx="11" ry="4"/>
                 </g>
-                <text x="275" y="380" font-family="'Space Grotesk',sans-serif" font-style="italic" font-size="11" fill="#222" text-anchor="end">B-art '26</text>
+                <text x="275" y="380" font-family="'Space Grotesk',sans-serif" font-style="italic" font-size="11" fill="#222" text-anchor="end">b-art '26</text>
             `;
 
             const knightShape = (dripColors) => `
@@ -1051,7 +1337,7 @@
                 <rect x="150" y="302" width="3" height="52" rx="1.5" fill="${dripColors[2]}"/>
                 <rect x="168" y="298" width="4" height="60" rx="2" fill="${dripColors[3]}"/>
                 <rect x="184" y="275" width="3" height="45" rx="1.5" fill="${dripColors[0]}"/>
-                <text x="275" y="382" font-family="'Space Grotesk',sans-serif" font-style="italic" font-size="11" fill="#1a1a1a" text-anchor="end">B-art '26</text>
+                <text x="275" y="382" font-family="'Space Grotesk',sans-serif" font-style="italic" font-size="11" fill="#1a1a1a" text-anchor="end">b-art '26</text>
             `;
 
             const astronautHelmet = (visorColors) => `
@@ -1066,7 +1352,7 @@
                 <path d="M158 164 Q198 172 204 218 Q182 254 146 254 Q170 218 158 164 Z" fill="${visorColors[1]}"/>
                 <path d="M118 242 Q150 264 178 248 Q162 232 136 226 Z" fill="${visorColors[2]}"/>
                 <path d="M106 184 Q124 166 144 168" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
-                <text x="276" y="384" font-family="'Space Grotesk',sans-serif" font-style="italic" font-size="11" fill="#1a1a1a" text-anchor="end">B-art '26</text>
+                <text x="276" y="384" font-family="'Space Grotesk',sans-serif" font-style="italic" font-size="11" fill="#1a1a1a" text-anchor="end">b-art '26</text>
             `;
 
             switch(type) {
@@ -1143,7 +1429,7 @@
                         title: row.title,
                         category: inferCategory(row.title),
                         svgType: inferSvgType(row.title),
-                        description: row.description || 'Origineel handgespoten B-art kunstwerk.',
+                        description: row.description || 'Origineel handgespoten b-art kunstwerk.',
                         dimensions: row.dimensions || '50 x 70 cm',
                         technique: row.technique || 'Airbrush',
                         material: row.material || '',
@@ -1226,7 +1512,7 @@
             const promo = getActivePromoForArtwork(art);
             return `
                 <div class="artwork-card flex flex-col">
-                    <div class="gallery-frame bg-[#111114] p-2.5 rounded-xl border-[6px] border-[#1c1c22] cursor-pointer relative overflow-hidden" onclick="openArtworkModal('${art.id}')">
+                    <div class="gallery-frame bg-[#111116] p-2.5 rounded-xl border-[6px] border-[#1e1e2b] cursor-pointer relative overflow-hidden" onclick="openArtworkModal('${art.id}')">
                         <div class="aspect-[3/4] w-full overflow-hidden rounded-sm bg-[#16161a]">
                             ${getArtworkVisual(art)}
                         </div>
@@ -1235,13 +1521,13 @@
                     <div class="pt-3.5 px-1 flex flex-col flex-grow">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <h3 class="font-display font-bold text-base text-white cursor-pointer hover:text-bart-orange transition-colors" onclick="openArtworkModal('${art.id}')">${escapeHtml(art.title)}</h3>
+                                <h3 class="font-display font-bold text-base text-white cursor-pointer hover:text-bart-turquoise transition-colors" onclick="openArtworkModal('${art.id}')">${escapeHtml(art.title)}</h3>
                                 <p class="text-[11px] text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)}${art.hasFrame ? ' • Met kader' : ''}</p>
                             </div>
                             <span class="font-display font-bold text-base text-white">€${formatEuro(effectivePrice)}</span>
                         </div>
                         <p class="text-[11px] text-gray-400 mt-1">
-                            ${promo ? `<span class="text-emerald-300 font-semibold">${escapeHtml(promo.label)}</span> • ` : ''}Op aanvraag • Ophalen in overleg (verzending eventueel op aanvraag) • Betalen bij ophalen
+                            ${promo ? `<span class="text-emerald-300 font-semibold">${escapeHtml(promo.label)}</span> • ` : ''}Op aanvraag • Ophalen in overleg (levering op aanvraag) • Betalen bij ophalen
                         </p>
                         <div class="mt-3 pt-2.5 border-t border-bart-border/60 flex items-center justify-between">
                             <button type="button" onclick="openArtworkModal('${art.id}')" class="text-xs font-medium text-gray-400 hover:text-white">Bekijk details</button>
@@ -1350,8 +1636,8 @@
 
             document.getElementById('artwork-modal-content').innerHTML = `
                 <div class="grid md:grid-cols-2">
-                    <div class="bg-[#0e0e11] p-6 sm:p-8 flex flex-col items-center justify-center relative">
-                        <div onclick="openFullscreenPhoto('${art.id}')" title="Klik voor fullscreen" class="group w-full max-w-[320px] aspect-[3/4] bg-[#111114] p-2.5 rounded-lg border-[8px] border-[#1f1f26] shadow-2xl cursor-zoom-in relative overflow-hidden">
+                    <div class="bg-[#0e0e13] p-6 sm:p-8 flex flex-col items-center justify-center relative">
+                        <div onclick="openFullscreenPhoto('${art.id}')" title="Klik voor fullscreen" class="group w-full max-w-[320px] aspect-[3/4] bg-[#111116] p-2.5 rounded-lg border-[8px] border-[#272738] shadow-2xl cursor-zoom-in relative overflow-hidden">
                             ${getArtworkVisual(art)}
                             <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-semibold flex items-center gap-1.5">
                                 <i class="fa-solid fa-expand"></i> Fullscreen
@@ -1368,14 +1654,14 @@
                             <h2 class="font-display font-bold text-3xl text-white mt-1">${escapeHtml(art.title)}</h2>
                             <p id="modal-effective-price" class="font-display font-bold text-2xl text-bart-orange mt-2">€${formatEuro(effectivePrice)} ${promo ? `<span class="text-xs font-semibold text-emerald-300 ml-1">(${escapeHtml(promo.label)})</span>` : ''}</p>
                             <p id="modal-payment-note" class="text-xs text-gray-300 mt-1">
-                                Bestelling op aanvraag • Na je aanvraag ontvang je een mail van <strong>${escapeHtml(ORDER_MAIL_SENDER)}</strong> om te bevestigen en meer info te ontvangen • Betaling plaatselijk bij het ophalen (verzending eventueel op aanvraag)
+                                Bestelling op aanvraag • Na je aanvraag ontvang je een mail van <strong>${escapeHtml(ORDER_MAIL_SENDER)}</strong> om te bevestigen en meer info te ontvangen • Betaling plaatselijk bij het ophalen (levering op aanvraag wordt verder via mail besproken)
                             </p>
                             <p class="text-gray-300 text-sm leading-relaxed mt-4">${escapeHtml(art.description)}</p>
 
                             ${art.status === 'Beschikbaar' ? `
                                 <label class="mt-4 flex items-center justify-between p-3 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
                                     <span class="flex items-center gap-2.5 text-xs font-semibold text-white">
-                                        <input type="checkbox" id="modal-frame-checkbox" ${initialFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-orange">
+                                        <input type="checkbox" id="modal-frame-checkbox" ${initialFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-turquoise">
                                         <span>Kader toevoegen (+€${formatEuro(framePriceEuro)})</span>
                                     </span>
                                     <span class="text-xs text-gray-400">Optioneel</span>
@@ -1386,12 +1672,12 @@
                                 <div class="flex justify-between"><span class="text-gray-400">Afmetingen</span><span class="text-white font-medium">${escapeHtml(art.dimensions)}</span></div>
                                 <div class="flex justify-between"><span class="text-gray-400">Techniek</span><span class="text-white font-medium">${escapeHtml(art.technique)}</span></div>
                                 <div class="flex justify-between"><span class="text-gray-400">Kader</span><span id="modal-frame-label" class="text-white font-medium">${initialFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader'}</span></div>
-                                <div class="flex justify-between"><span class="text-gray-400">Levering</span><span class="text-bart-turquoise font-medium">Ophalen in overleg (verzending op aanvraag)</span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Levering</span><span class="text-bart-turquoise font-medium">Ophalen in overleg (levering op aanvraag)</span></div>
                             </div>
                         </div>
                         <div class="mt-8 space-y-3">
                             ${art.status === 'Beschikbaar'
-                                ? `<button type="button" onclick="addModalSelectionToCart('${art.id}')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold hover:opacity-95 transition-opacity">Toevoegen aan aanvraag</button>`
+                                ? `<button type="button" onclick="addModalSelectionToCart('${art.id}')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-magenta via-bart-red to-bart-orange text-white font-bold hover:opacity-95 transition-opacity">Toevoegen aan aanvraag</button>`
                                 : `<button type="button" disabled class="w-full py-3.5 rounded-xl bg-bart-surface border border-bart-border text-gray-500 font-bold cursor-not-allowed">Niet beschikbaar (${badge.text})</button>`
                             }
                         </div>
@@ -1498,6 +1784,14 @@
             renderCart();
         }
 
+        function toggleDeliveryOnRequestHint() {
+            const checked = Boolean(document.getElementById('order-delivery-on-request')?.checked);
+            const hintEl = document.getElementById('delivery-on-request-hint');
+            if (hintEl) {
+                hintEl.classList.toggle('hidden', !checked);
+            }
+        }
+
         function renderCart() {
             const container = document.getElementById('cart-container');
             if (cart.length === 0) {
@@ -1506,7 +1800,7 @@
                         <i class="fa-solid fa-bag-shopping text-4xl text-gray-600 mb-4"></i>
                         <h3 class="text-xl font-bold text-white">Je aanvraaglijst is leeg</h3>
                         <p class="text-sm text-gray-400 mt-1">Bestellingen verlopen op aanvraag via ${escapeHtml(ORDER_MAIL_SENDER)}.</p>
-                        <button type="button" onclick="discoverArtworks()" class="mt-5 px-6 py-3 rounded-xl bg-bart-orange text-white font-bold">Ontdek de kunstwerken</button>
+                        <button type="button" onclick="discoverArtworks()" class="mt-5 px-6 py-3 rounded-xl bg-bart-orange text-bart-bg font-bold">Ontdek de kunstwerken</button>
                     </div>
                 `;
                 return;
@@ -1532,9 +1826,9 @@
                                 <div class="w-16 h-20 rounded-lg overflow-hidden bg-bart-surface flex-shrink-0">${getArtworkVisual(art)}</div>
                                 <div class="flex-grow space-y-1">
                                     <h3 class="font-display font-bold text-white">${escapeHtml(art.title)}</h3>
-                                    <p class="text-xs text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)} • Ophalen in overleg (verzending op aanvraag)</p>
+                                    <p class="text-xs text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)} • Ophalen in overleg</p>
                                     <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-0.5">
-                                        <input type="checkbox" ${hasFrame ? 'checked' : ''} onchange="toggleCartItemFrame('${art.id}')" class="rounded accent-bart-orange">
+                                        <input type="checkbox" ${hasFrame ? 'checked' : ''} onchange="toggleCartItemFrame('${art.id}')" class="rounded accent-bart-turquoise">
                                         <span>Kader toevoegen (+€${formatEuro(framePriceEuro)})</span>
                                     </label>
                                     <p class="font-bold text-bart-orange mt-1">
@@ -1553,22 +1847,35 @@
                         <h3 class="font-display font-bold text-xl text-white">Bestelling op aanvraag</h3>
                         <div class="p-3.5 rounded-xl bg-bart-surface border border-bart-turquoise/30 text-xs text-gray-200 space-y-1.5">
                             <p class="font-bold text-bart-turquoise"><i class="fa-solid fa-envelope mr-1"></i> Bevestiging &amp; info via ${escapeHtml(ORDER_MAIL_SENDER)}</p>
-                            <p>Bestellingen verlopen op aanvraag en ophalen gebeurt in overleg (verzending eventueel op aanvraag). Na je aanvraag ontvang je een e-mail van <strong class="text-white">${escapeHtml(ORDER_MAIL_SENDER)}</strong> om te bevestigen en meer info te ontvangen. Betalen doe je plaatselijk bij het ophalen.</p>
+                            <p>Bestellingen verlopen op aanvraag en ophalen gebeurt in overleg. Na je aanvraag ontvang je een e-mail van <strong class="text-white">${escapeHtml(ORDER_MAIL_SENDER)}</strong> om te bevestigen en meer info te ontvangen. Betalen doe je plaatselijk bij het ophalen.</p>
                         </div>
                         <div>
                             <label for="order-customer-name" class="block text-xs font-semibold text-gray-300 mb-1.5">Naam *</label>
-                            <input type="text" id="order-customer-name" required placeholder="Jouw volledige naam" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-orange">
+                            <input type="text" id="order-customer-name" required placeholder="Jouw volledige naam" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
                         </div>
                         <div>
                             <label for="order-customer-email" class="block text-xs font-semibold text-gray-300 mb-1.5">E-mailadres *</label>
-                            <input type="email" id="order-customer-email" required placeholder="naam@voorbeeld.nl" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-orange">
+                            <input type="email" id="order-customer-email" required placeholder="naam@voorbeeld.nl" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
                         </div>
+
+                        <label class="flex items-start gap-2.5 p-3.5 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
+                            <input type="checkbox" id="order-delivery-on-request" onchange="toggleDeliveryOnRequestHint()" class="mt-0.5 rounded accent-bart-turquoise">
+                            <span class="text-xs text-gray-200 leading-relaxed">
+                                <strong class="text-white block">Levering op aanvraag</strong>
+                                Duid dit vakje aan indien je levering op aanvraag wenst. De levering wordt dan verder via e-mail (${escapeHtml(ORDER_MAIL_SENDER)}) besproken.
+                            </span>
+                        </label>
+
+                        <div id="delivery-on-request-hint" class="hidden p-3 rounded-xl bg-bart-magenta/10 border border-bart-magenta/40 text-xs text-gray-200">
+                            <strong class="text-bart-turquoise">Levering op aanvraag geselecteerd:</strong> de levering wordt verder via e-mail (<strong class="text-white">${escapeHtml(ORDER_MAIL_SENDER)}</strong>) besproken.
+                        </div>
+
                         <div class="border-t border-bart-border pt-3 space-y-1.5 text-sm">
-                            <div class="flex justify-between text-gray-400"><span>Levering</span><span class="text-white font-medium">Ophalen in overleg (verzending op aanvraag)</span></div>
+                            <div class="flex justify-between text-gray-400"><span>Ophalen &amp; levering</span><span class="text-white font-medium">Op aanvraag / in overleg</span></div>
                             <div class="flex justify-between text-gray-400"><span>Betaling</span><span class="text-emerald-400 font-medium">Plaatselijk bij het ophalen</span></div>
                             <div class="flex justify-between text-white font-bold pt-1"><span>Totaalprijs</span><span>€${formatEuro(total)}</span></div>
                         </div>
-                        <button type="submit" id="submit-order-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold hover:opacity-95 transition-opacity">
+                        <button type="submit" id="submit-order-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-magenta via-bart-red to-bart-orange text-white font-bold hover:opacity-95 transition-opacity">
                             Aanvraag versturen
                         </button>
                     </form>
@@ -1580,10 +1887,12 @@
             e.preventDefault();
             const nameInput = document.getElementById('order-customer-name');
             const emailInput = document.getElementById('order-customer-email');
+            const deliveryReqInput = document.getElementById('order-delivery-on-request');
             const btn = document.getElementById('submit-order-btn');
 
             const customerName = (nameInput?.value || '').trim();
             const customerEmail = (emailInput?.value || '').trim();
+            const deliveryOnRequest = Boolean(deliveryReqInput?.checked);
 
             if (!customerName || !customerEmail) {
                 showToast('Vul zowel je naam als je e-mailadres in.', 'fa-triangle-exclamation');
@@ -1608,17 +1917,23 @@
             try {
                 for (const { art, hasFrame } of entries) {
                     const effectivePrice = getArtworkEffectivePrice(art, hasFrame);
+                    const deliveryNote = deliveryOnRequest
+                        ? 'Levering op aanvraag (verder besproken via mail)'
+                        : 'Ophalen in overleg';
+
                     const { error: orderErr } = await sbClient.from('orders').insert([{
                         artwork_id: art.id,
                         artwork_title: hasFrame ? `${art.title} (+ kader)` : art.title,
                         customer_name: customerName,
                         customer_email: customerEmail,
-                        pickup_only: true,
+                        pickup_only: !deliveryOnRequest,
+                        delivery_on_request: deliveryOnRequest,
+                        delivery_note: deliveryNote,
                         total_price: effectivePrice,
                         deposit_amount: 0,
                         remaining_amount: effectivePrice,
                         deposit_paid: false,
-                        order_status: 'Aanvraag / Gereserveerd',
+                        order_status: deliveryOnRequest ? 'Aanvraag (Levering op aanvraag)' : 'Aanvraag / Gereserveerd',
                         is_read: false
                     }]);
                     if (orderErr) throw orderErr;
@@ -1648,7 +1963,12 @@
                     await loadOrdersAdmin();
                 }
                 renderCart();
-                showToast(`Aanvraag verstuurd! Je ontvangt een mail van ${ORDER_MAIL_SENDER} om te bevestigen en meer info te ontvangen.`, 'fa-envelope');
+                showToast(
+                    deliveryOnRequest
+                        ? `Aanvraag verstuurd! Levering op aanvraag wordt verder via e-mail (${ORDER_MAIL_SENDER}) besproken.`
+                        : `Aanvraag verstuurd! Je ontvangt een mail van ${ORDER_MAIL_SENDER} om te bevestigen en meer info te ontvangen.`,
+                    'fa-envelope'
+                );
             } catch (err) {
                 showToast('Aanvraag versturen mislukt. Controleer de orders-tabel en rechten.', 'fa-triangle-exclamation');
             } finally {
@@ -1656,11 +1976,20 @@
             }
         }
 
+        function isOrderDeliveryOnRequest(order) {
+            if (!order) return false;
+            if (order.delivery_on_request === true) return true;
+            const statusStr = String(order.order_status || '').toLowerCase();
+            const noteStr = String(order.delivery_note || '').toLowerCase();
+            return statusStr.includes('levering op aanvraag') || noteStr.includes('levering op aanvraag');
+        }
+
         async function loadOrdersAdmin() {
             if (!isOwnerSignedIn()) return;
             const listEl = document.getElementById('admin-orders-list');
             const bannerEl = document.getElementById('admin-unread-banner');
             const navBadgeEl = document.getElementById('admin-nav-badge');
+            const tabBadgeEl = document.getElementById('admin-tab-orders-badge');
 
             const { data, error } = await sbClient
                 .from('orders')
@@ -1690,6 +2019,10 @@
                 navBadgeEl.textContent = String(unreadCount);
                 navBadgeEl.classList.toggle('hidden', unreadCount === 0);
             }
+            if (tabBadgeEl) {
+                tabBadgeEl.textContent = String(unreadCount);
+                tabBadgeEl.classList.toggle('hidden', unreadCount === 0);
+            }
 
             if (!listEl) return;
 
@@ -1701,28 +2034,35 @@
             listEl.innerHTML = adminOrders.map(order => {
                 const isUnread = !order.is_read;
                 const createdStr = order.created_at ? new Date(order.created_at).toLocaleString('nl-BE') : '';
+                const wantsDeliveryOnRequest = isOrderDeliveryOnRequest(order);
+
                 return `
                     <div class="p-4 rounded-xl bg-bart-surface border ${isUnread ? 'border-bart-orange/60' : 'border-bart-border'} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div class="space-y-1">
+                        <div class="space-y-1.5">
                             <div class="flex flex-wrap items-center gap-2">
                                 ${isUnread ? `<span class="px-2 py-0.5 rounded-full bg-bart-orange text-white text-[10px] font-bold uppercase">Nieuw</span>` : `<span class="px-2 py-0.5 rounded-full bg-bart-card text-gray-400 text-[10px] font-semibold">Gelezen</span>`}
                                 <span class="font-display font-bold text-white">${escapeHtml(order.artwork_title)}</span>
                                 <span class="px-2.5 py-0.5 rounded-full bg-bart-card border border-bart-border text-xs font-semibold text-bart-turquoise">${escapeHtml(order.order_status || 'Aanvraag / Gereserveerd')}</span>
-                                <span class="text-xs text-gray-400">• Ophalen in overleg (verzending op aanvraag)</span>
+                                ${wantsDeliveryOnRequest
+                                    ? `<span class="px-2.5 py-0.5 rounded-full bg-bart-magenta/20 border border-bart-magenta/50 text-bart-magenta text-xs font-bold"><i class="fa-solid fa-truck mr-1"></i>Levering op aanvraag</span>`
+                                    : `<span class="text-xs text-gray-400">• Ophalen in overleg</span>`
+                                }
                             </div>
                             <p class="text-xs text-gray-300">
                                 Klant: <strong>${escapeHtml(order.customer_name)}</strong> (${escapeHtml(order.customer_email)})
                                 ${createdStr ? `<span class="text-gray-500">• ${escapeHtml(createdStr)}</span>` : ''}
                             </p>
-                            <p class="text-xs text-gray-400">
-                                Totaal: <strong class="text-white">€${formatEuro(order.total_price)}</strong> •
-                                Bevestiging &amp; info via ${escapeHtml(ORDER_MAIL_SENDER)} •
-                                <strong class="text-emerald-400">Betaling plaatselijk bij het ophalen</strong>
+                            <p class="text-xs ${wantsDeliveryOnRequest ? 'text-bart-turquoise font-semibold' : 'text-gray-400'}">
+                                ${wantsDeliveryOnRequest
+                                    ? `Levering op aanvraag aangeduid — levering wordt verder via mail (${escapeHtml(ORDER_MAIL_SENDER)}) besproken.`
+                                    : `Ophalen in overleg • Bevestiging & info via ${escapeHtml(ORDER_MAIL_SENDER)} • Betaling plaatselijk bij het ophalen.`
+                                }
+                                <span class="text-white font-bold ml-1">Totaal: €${formatEuro(order.total_price)}</span>
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
                             ${isUnread ? `<button type="button" onclick="markOrderRead('${order.id}')" class="px-3 py-1.5 rounded-lg bg-bart-card border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise">Gelezen</button>` : ''}
-                            <button type="button" onclick="setOrderStatusAdmin('${order.id}', 'Opgehaald & betaald', '${order.artwork_id || ''}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">Opgehaald</button>
+                            <button type="button" onclick="setOrderStatusAdmin('${order.id}', 'Opgehaald & betaald', '${order.artwork_id || ''}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">Afgerond</button>
                             <button type="button" onclick="setOrderStatusAdmin('${order.id}', 'Geannuleerd', '${order.artwork_id || ''}')" class="px-3 py-1.5 rounded-lg bg-bart-orange/15 border border-bart-orange/40 text-xs font-semibold text-bart-orange hover:bg-bart-orange/25">Annuleren &amp; vrijgeven</button>
                             <button type="button" onclick="deleteOrderAdmin('${order.id}')" class="px-3 py-1.5 rounded-lg bg-bart-card border border-bart-border text-xs text-gray-400 hover:text-bart-red" title="Melding verwijderen"><i class="fa-solid fa-trash"></i></button>
                         </div>
@@ -1840,6 +2180,7 @@
                 dashPanel.classList.remove('hidden');
                 document.getElementById('admin-active-email').textContent = currentUser.email;
                 syncFramePriceInput();
+                switchAdminTab(activeAdminTab);
                 renderAdmin();
                 loadOrdersAdmin();
             } else {
@@ -1853,6 +2194,8 @@
             if (!isOwnerSignedIn()) return;
             renderFeaturedSelectorsAdmin();
             renderPromosAdmin();
+            renderSocialsAdmin();
+            renderBrandLogos();
 
             document.getElementById('stat-total').textContent = artworks.length;
             document.getElementById('stat-available').textContent = artworks.filter(a => a.status === 'Beschikbaar').length;
@@ -1875,11 +2218,11 @@
                     <td class="px-5 py-3.5">
                         <div class="flex items-center gap-1.5">
                             <span class="text-gray-400">€</span>
-                            <input type="number" min="0" step="0.01" value="${art.price}" onchange="updatePrice('${art.id}', this.value)" class="w-24 px-2.5 py-1.5 rounded-lg bg-bart-surface border border-bart-border text-white font-semibold text-sm focus:outline-none focus:border-bart-orange">
+                            <input type="number" min="0" step="0.01" value="${art.price}" onchange="updatePrice('${art.id}', this.value)" class="w-24 px-2.5 py-1.5 rounded-lg bg-bart-surface border border-bart-border text-white font-semibold text-sm focus:outline-none focus:border-bart-turquoise">
                         </div>
                     </td>
                     <td class="px-5 py-3.5">
-                        <select onchange="updateStatus('${art.id}', this.value)" class="px-3 py-1.5 rounded-lg bg-bart-surface border border-bart-border text-xs font-semibold text-white focus:outline-none focus:border-bart-orange">
+                        <select onchange="updateStatus('${art.id}', this.value)" class="px-3 py-1.5 rounded-lg bg-bart-surface border border-bart-border text-xs font-semibold text-white focus:outline-none focus:border-bart-turquoise">
                             <option value="Beschikbaar" ${art.status === 'Beschikbaar' ? 'selected' : ''}>Te koop (Beschikbaar)</option>
                             <option value="Gereserveerd" ${art.status === 'Gereserveerd' ? 'selected' : ''}>Gereserveerd</option>
                             <option value="Verkocht" ${art.status === 'Verkocht' ? 'selected' : ''}>Verkocht</option>
@@ -2068,10 +2411,12 @@
         }
 
         window.onload = async function() {
+            renderBrandLogos();
+            renderSocialsPublic();
             const { data } = await sbClient.auth.getSession();
             currentUser = data?.session?.user || null;
             await loadFramePriceSetting();
-            await loadFeaturedAndPromosSettings();
+            await loadStudioExtraSettings();
             await loadArtworksFromSupabase();
             updateAdminVisibility();
         };

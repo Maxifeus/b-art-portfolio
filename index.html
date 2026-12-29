@@ -846,8 +846,7 @@
         const LOGO_URL_SETTING_KEY = "logo_image_url";
         const LOCAL_ORDERS_KEY = "bart_orders_2026";
         const SHIPPING_TBD_PLACEHOLDER = "Verzending / levering op aanvraag — nog nader in te vullen";
-        const DEFAULT_BART_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Crect width='600' height='600' fill='%230c0c0f'/%3E%3Cpolygon points='260,120 335,145 280,255 215,230' fill='%231d4ed8' opacity='0.85'/%3E%3Cpolygon points='175,250 315,215 245,355 150,335' fill='%23d946ef' opacity='0.85'/%3E%3Cpolygon points='335,235 450,210 390,360 310,340' fill='%2306b6d4' opacity='0.85'/%3E%3Cpolygon points='190,375 285,365 210,490 165,455' fill='%23ec4899' opacity='0.8'/%3E%3Cpolygon points='315,375 435,385 375,495 295,465' fill='%2322d3ee' opacity='0.8'/%3E%3Cg transform='translate(388,168) rotate(-28)'%3E%3Crect x='22' y='26' width='126' height='14' rx='5' fill='%23334155' stroke='%2394a3b8' stroke-width='2'/%3E%3Cpath d='M48 10 Q66 0 84 10 L78 26 L54 26 Z' fill='%23cbd5e1' stroke='%2364748b' stroke-width='2'/%3E%3Crect x='92' y='40' width='16' height='36' rx='3' fill='%231e293b' stroke='%2394a3b8' stroke-width='2'/%3E%3Cpolygon points='22,30 -95,98 -95,126 22,36' fill='%23f8fafc' opacity='0.45'/%3E%3C/g%3E%3Cg font-family='Space Grotesk, Arial Black, sans-serif' font-weight='800' font-size='124' letter-spacing='-3'%3E%3Ctext x='98' y='344' fill='%2309090d' stroke='%2309090d' stroke-width='14'%3Eb%3C/text%3E%3Ctext x='98' y='344' fill='%23ffffff'%3Eb%3C/text%3E%3Crect x='178' y='288' width='68' height='22' rx='3' fill='%2309090d'/%3E%3Crect x='182' y='292' width='60' height='14' rx='2' fill='%2322d3ee'/%3E%3Ctext x='258' y='344' fill='%2309090d' stroke='%2309090d' stroke-width='14'%3Eart%3C/text%3E%3Ctext x='258' y='344' fill='%23ffffff'%3Eart%3C/text%3E%3C/g%3E%3C/svg%3E";
-
+        const DEFAULT_BART_LOGO_SRC = "afbeelding_2.jpg";
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let currentUser = null;
         let adminOrders = [];
@@ -906,8 +905,8 @@
         }
 
         function getBrandLogoHTML() {
-            const src = (customLogoUrl && customLogoUrl.trim() !== '') ? customLogoUrl.trim() : DEFAULT_BART_LOGO_SVG;
-            return `<img src="${escapeHtml(src)}" alt="b-art logo" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src=DEFAULT_BART_LOGO_SVG;}" class="w-full h-full object-contain">`;
+    const src = (customLogoUrl && customLogoUrl.trim() !== '') ? customLogoUrl.trim() : DEFAULT_BART_LOGO_SRC;
+    return `<img src="${escapeHtml(src)}" alt="b-art logo" class="w-full h-full object-contain">`;
         }
 
         function renderBrandLogos() {

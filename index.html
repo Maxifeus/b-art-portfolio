@@ -581,7 +581,16 @@
     <div id="artwork-modal" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeArtworkModal()">
         <div class="bg-bart-card border border-bart-border rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()" id="artwork-modal-content"></div>
     </div>
-
+<!-- ==================== FULLSCREEN FOTO MODAL ==================== -->
+    <div id="fullscreen-photo-modal" class="hidden fixed inset-0 z-[120] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeFullscreenPhoto()">
+        <button type="button" onclick="closeFullscreenPhoto()" class="fixed top-5 right-5 z-[125] w-11 h-11 rounded-full bg-bart-card border border-bart-border text-white hover:border-bart-orange flex items-center justify-center shadow-xl" aria-label="Sluit fullscreen">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div id="fullscreen-photo-stage" class="max-w-5xl max-h-[88vh] w-full h-full flex flex-col items-center justify-center gap-3" onclick="event.stopPropagation()">
+            <div id="fullscreen-photo-frame" class="h-full max-h-[80vh] aspect-[3/4] bg-[#111114] p-3 rounded-xl border-[8px] border-[#232329] shadow-2xl overflow-hidden flex items-center justify-center"></div>
+            <p id="fullscreen-photo-caption" class="text-sm text-gray-300 font-medium text-center"></p>
+        </div>
+    </div>
     <!-- ==================== BEWERK KUNSTWERK MODAL ==================== -->
     <div id="edit-artwork-modal" class="hidden fixed inset-0 z-[105] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEditArtworkModal()">
         <div class="bg-bart-card border border-bart-border rounded-2xl max-w-lg w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
@@ -1079,9 +1088,76 @@
 
             document.getElementById('artwork-modal-content').innerHTML = `
                 <div class="grid md:grid-cols-2">
-                    <div class="bg-[#0e0e11] p-6 sm:p-8 flex items-center justify-center relative">
-                        <div class="w-full max-w-[320px] aspect-[3/4] bg-[#111114] p-2.5 rounded-lg border-[8px] border-[#1f1f26] shadow-2xl">
+                    <div class="bg-[#0e0e11] p-6 sm:p-8 flex flex-col items-center justify-center relative">
+                        <div onclick="openFullscreenPhoto('${art.id}')" title="Klik voor fullscreen" class="group w-full max-w-[320px] aspect-[3/4] bg-[#111114] p-2.5 rounded-lg border-[8px] border-[#1f1f26] shadow-2xl cursor-zoom-in relative overflow-hidden">
                             ${getArtworkVisual(art)}
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-expand"></i> Fullscreen
+                            </span>
+                        </div>
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}">${badge.text}</span>
+                    </div>
+                    <div class="p-6 sm:p-8 flex flex-col justify-between relative">
+                        <button type="button" onclick="closeArtworkModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-bart-surface text-gray-400 hover:text-white flex items-center justify-center">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-bart-turquoise">${escapeHtml(art.category)} Serie</span>
+                            <h2 class="font-display font-bold text-3xl text-white mt-1">${escapeHtml(art.title)}</h2>
+                            <p id="modal-effective-price" class="font-display font-bold text-2xl text-bart-orange mt-2">€${formatEuro(effectivePrice)}</p>
+                            <p id="modal-payment-note" class="text-xs text-gray-300 mt-1">
+                                Na bestelling ontvang je een mail van <strong>${escapeHtml(ORDER_MAIL_SENDER)}</strong> om te bevestigen, meer info te krijgen en daar <strong>€${formatEuro(split.deposit)}</strong> aanbetaling te betalen • Rest plaatselijk bij ophalen: <strong>€${formatEuro(split.remaining)}</strong> (geen verzending)
+                            </p>
+                            <p class="text-gray-300 text-sm leading-relaxed mt-4">${escapeHtml(art.description)}</p>
+
+                            ${art.status === 'Beschikbaar' ? `
+                                <label class="mt-4 flex items-center justify-between p-3 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
+                                    <span class="flex items-center gap-2.5 text-xs font-semibold text-white">
+                                        <input type="checkbox" id="modal-frame-checkbox" ${initialFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-orange">
+                                        <span>Kader toevoegen (+€${formatEuro(framePriceEuro)})</span>
+                                    </span>
+                                    <span class="text-xs text-gray-400">Optioneel</span>
+                                </label>
+                            ` : ''}
+
+                            <div class="mt-6 space-y-2 text-sm border-t border-bart-border pt-4">
+                                <div class="flex justify-between"><span class="text-gray-400">Afmetingen</span><span class="text-white font-medium">${escapeHtml(art.dimensions)}</span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Techniek</span><span class="text-white font-medium">${escapeHtml(art.technique)}</span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Kader</span><span id="modal-frame-label" class="text-white font-medium">${initialFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader'}</span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Levering</span><span class="text-bart-turquoise font-medium">Ophalen (geen verzending)</span></div>
+                            </div>
+                        </div>
+                        <div class="mt-8 space-y-3">
+                            ${art.status === 'Beschikbaar'
+                                ? `<button type="button" onclick="addModalSelectionToCart('${art.id}')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold hover:opacity-95 transition-opacity">In winkelwagen (ophalen)</button>`
+                                : `<button type="button" disabled class="w-full py-3.5 rounded-xl bg-bart-surface border border-bart-border text-gray-500 font-bold cursor-not-allowed">Niet beschikbaar (${badge.text})</button>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('artwork-modal').classList.remove('hidden');
+        }
+
+        function openFullscreenPhoto(id) {
+            const art = artworks.find(a => String(a.id) === String(id));
+            if (!art) return;
+            const frameEl = document.getElementById('fullscreen-photo-frame');
+            const captionEl = document.getElementById('fullscreen-photo-caption');
+            const modalEl = document.getElementById('fullscreen-photo-modal');
+            if (!frameEl || !modalEl) return;
+
+            frameEl.innerHTML = getArtworkVisual(art);
+            if (captionEl) {
+                captionEl.textContent = `${art.title} • ${art.dimensions} • Klik naast het werk of op × om te sluiten`;
+            }
+            modalEl.classList.remove('hidden');
+        }
+
+       
+        }
+
+      
                         </div>
                         <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}">${badge.text}</span>
                     </div>

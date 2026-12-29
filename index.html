@@ -460,6 +460,24 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Aanbetaling van €5,00 togglen -->
+<div class="bg-bart-card border border-bart-border rounded-2xl p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                <i class="fa-solid fa-money-bill-wave text-bart-orange"></i>
+                €5,00 aanbetaling via e-mail
+            </h2>
+            <p class="text-xs text-gray-400 mt-1">
+                Kies of klanten vooraf €5,00 aanbetaling via mail betalen (rest bij ophalen) of het volledige bedrag bij het ophalen.
+            </p>
+        </div>
+        <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+            <input type="checkbox" id="admin-deposit-toggle" checked onchange="toggleDepositSetting(this.checked)" class="w-4 h-4 rounded accent-bart-orange">
+            <span id="admin-deposit-status-label" class="text-sm font-bold text-bart-orange">Aan (€5,00 vooraf)</span>
+        </label>
+    </div>
+</div>
 
                     <!-- Meldingen & Bestellingen -->
                     <div id="admin-notifications-section" class="bg-bart-card border border-bart-orange/40 rounded-2xl p-6 mb-8">
@@ -1814,6 +1832,137 @@
             await loadArtworksFromSupabase();
             updateAdminVisibility();
         };
+        let depositEnabled = localStorage.getItem('bart_deposit_enabled_2026') !== 'false';
+
+function syncDepositToggleUI() {
+    const toggle = document.getElementById('admin-deposit-toggle');
+    const label = document.getElementById('admin-deposit-status-label');
+    if (toggle) toggle.checked = depositEnabled;
+    if (label) {
+        label.textContent = depositEnabled ? 'Aan (€5,00 vooraf)' : 'Uit (alles bij ophalen)';
+        label.className = depositEnabled
+            ? 'text-sm font-bold text-bart-orange'
+            : 'text-sm font-bold text-emerald-400';
+    }
+}
+
+async function loadDepositSetting() {
+    try {
+        const { data, error } = await sbClient
+            .from('studio_settings')
+            .select('value')
+            .eq('key', 'deposit_enabled')
+            .maybeSingle();
+
+        if (!error && data && data.value !== null && data.value !== undefined) {
+            depositEnabled = String(data.value) === 'true';
+            localStorage.setItem('bart_deposit_enabled_2026', String(depositEnabled));
+        }
+    } catch (e) {
+        // Gebruik lokale waarde
+    }
+    syncDepositToggleUI();
+}
+
+async function toggleDepositSetting(checked) {
+    if (!isOwnerSignedIn()) return;
+    depositEnabled = Boolean(checked);
+    localStorage.setItem('bart_deposit_enabled_2026', String(depositEnabled));
+    syncDepositToggleUI();
+
+    try {
+        await sbClient
+            .from('studio_settings')
+            .upsert([{ key: 'deposit_enabled', value: String(depositEnabled), updated_at: new Date().toISOString() }], { onConflict: 'key' });
+    } catch (e) {
+        // Lokale waarde blijft bewaard
+    }
+
+    renderHome();
+    renderGallery();
+    renderAdmin();
+    if (document.getElementById('view-winkelwagen')?.classList.contains('active')) {
+        renderCart();
+    }
+    showToast(
+        depositEnabled
+            ? '€5,00 aanbetaling via mail staat nu AAN.'
+            : '€5,00 aanbetaling staat nu UIT (volledige betaling bij ophalen).',
+        'fa-money-bill-wave'
+    );
+}
+
+function calculateDepositSplit(totalPrice) {
+    const total = Math.max(0, Number(totalPrice) || 0);
+    if (!depositEnabled) {
+        return { total, deposit: 0, remaining: total };
+    }
+    const deposit = Number(Math.min(FIXED_DEPOSIT_EURO, total).toFixed(2));
+    const remaining = Number(Math.max(0, total - deposit).toFixed(2));
+    return { total, deposit, remaining };
+}
+
+function buildCustomerOrderEmail(customerName, artworkTitle, hasFrame, totalPrice) {
+    const split = calculateDepositSplit(totalPrice);
+    const frameText = hasFrame ? 'Ja' : 'Nee';
+
+    if (depositEnabled && split.deposit > 0) {
+        return `Onderwerp: Bevestiging van je B-art bestelling – ${artworkTitle}
+
+Beste ${customerName},
+
+Bedankt voor je bestelling van het originele B-art kunstwerk ${artworkTitle} uit het Portfolio 2026!
+
+Hier is een overzicht van je bestelling en de volgende stappen:
+
+* Kunstwerk: ${artworkTitle}
+* Kader: ${frameText}
+* Totaalprijs: €${formatEuro(split.total)}
+* Aanbetaling (nu via e-mail): €${formatEuro(split.deposit)}
+* Restbedrag (plaatselijk bij ophalen): €${formatEuro(split.remaining)}
+* Levering: Ophalen in overleg (geen verzending)
+
+Hoe bevestig je en betaal je de aanbetaling?
+1. Reageer op deze e-mail om je bestelling definitief te bevestigen.
+2. Betaal de €${formatEuro(split.deposit)} aanbetaling via [vul hier je betaalmethode of betaallink in].
+3. Zodra de bevestiging en aanbetaling binnen zijn, spreken we samen een moment af om het kunstwerk op te halen. Het overige bedrag betaal je dan plaatselijk bij het ophalen.
+
+Heb je nog vragen of is er iets onduidelijk? Neem gerust contact op via ${ORDER_MAIL_SENDER} of telefonisch op ${CONTACT_PHONE}.
+
+Met vriendelijke groet,
+
+B-art
+${ORDER_MAIL_SENDER}
+${CONTACT_PHONE}`;
+    }
+
+    return `Onderwerp: Bevestiging van je B-art bestelling – ${artworkTitle}
+
+Beste ${customerName},
+
+Bedankt voor je bestelling van het originele B-art kunstwerk ${artworkTitle} uit het Portfolio 2026!
+
+Hier is een overzicht van je bestelling en de volgende stappen:
+
+* Kunstwerk: ${artworkTitle}
+* Kader: ${frameText}
+* Totaalprijs: €${formatEuro(split.total)}
+* Betaling: Volledig bedrag (€${formatEuro(split.total)}) plaatselijk bij het ophalen
+* Levering: Ophalen in overleg (geen verzending)
+
+Hoe bevestig je je bestelling?
+1. Reageer op deze e-mail om je bestelling definitief te bevestigen.
+2. Zodra je bevestiging binnen is, spreken we samen een moment af om het kunstwerk op te halen en het bedrag plaatselijk te voldoen.
+
+Heb je nog vragen of is er iets onduidelijk? Neem gerust contact op via ${ORDER_MAIL_SENDER} of telefonisch op ${CONTACT_PHONE}.
+
+Met vriendelijke groet,
+
+B-art
+${ORDER_MAIL_SENDER}
+${CONTACT_PHONE}`;
+}
+        
     </script>
 </body>
 </html>

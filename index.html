@@ -1170,61 +1170,6 @@
 </body>
 </html>
 
-ik zi nu gewoon dit wat moet ik doen met
-
-sb_publishable_JZuFIuylrbS8aB1NMS9RIw_DXj2VJdi
-
-Op je schermafbeelding zie ik dat de B-art website al mooi zichtbaar staat in Google Sites met alle 8 werken uit Portfolio 2026 eronder
-.   
-afbeelding.jpg
-
-Omdat de code in het vorige bericht de sleutel sb_publishable_JZuFIuylrbS8aB1NMS9RIw_DXj2VJdi al op de juiste plek in het script had staan, hoef je met die sleutel niets meer zelf in te vullen — mits je in Google Sites wel de nieuwste versie van de HTML-code hebt geplakt.
-Wat je nu kunt doen
-
-    Als je in Google Sites al de nieuwste HTML-code met de sleutel hebt geplakt:
-
-        Klik rechtsboven in Google Sites op Publiceren zodat je wijzigingen live staan op je site
-        .   
-        afbeelding.jpg
-
-        Klik in de site op Beheer om in te loggen met mfeusels11@gmail.com en prijzen, statussen of eigen foto's aan te passen
-        .   
-        afbeelding.png+ 1
-
-    Als je in Google Sites nog een oudere versie van de HTML-code hebt staan:
-
-        Kopieer de volledige HTML-code uit het vorige antwoord (waarin sb_publishable_JZuFIuylrbS8aB1NMS9RIw_DXj2VJdi al staat ingevuld), vervang daarmee het ingesloten codeblok in Google Sites en klik daarna op Publiceren
-        .
-    afbeelding.jpg
-
-    Let op een belangrijk punt bij Google Sites:
-
-        In een ingesloten Embed-vak in Google Sites onthoudt de browser soms of je ingelogd blijft, en soms werkt inloggen of het uploaden van foto's in een ingesloten venster minder soepel dan rechtstreeks op de pagina zelf. Als dat gebeurt, kun je de site ook rechtstreeks op Netlify openen en daar inloggen
-        .
-    afbeelding.jpg
-
-Vraag bij het publiceren of beheren van je account gerust even een ouder of vertrouwde volwassene om mee te kijken. Werkt de Beheer-knop nu al bij jou in het voorbeeld of op de gepubliceerde site
-?   
-afbeelding.jpg
-
-zorg dat het gewoon zegt eigenaar login niet anders en dan e mail en wachtwoord, maar sb_publishable_JZuFIuylrbS8aB1NMS9RIw_DXj2VJdi, werkt niet het zegt dat inloggen mislukt
-
-Als inloggen mislukt verschijnt met sb_publishable_JZuFIuylrbS8aB1NMS9RIw_DXj2VJdi, komt dat meestal doordat het account mfeusels11@gmail.com nog niet als gebruiker met wachtwoord in Supabase Auth is aangemaakt, of omdat de anon JWT-sleutel (eyJ...) in plaats van de sb_publishable_...-sleutel gebruikt moet worden bij @supabase/supabase-js@2
-. Hieronder pas ik de login-sectie aan naar precies Eigenaar login met E-mail en Wachtwoord, en geef ik de stappen om de login werkend te krijgen.   
-afbeelding.png
-Stappen om het inloggen werkend te krijgen
-1
-Maak de gebruiker mfeusels11@gmail.com aan in Supabase Auth
-
-Open je Supabase-project ([https://gwsnfzvtcuksqlhfdmw.supabase.co](https://gwsnfzvtcuksqlhfdmw.supabase.co)), ga links naar Authentication → Users en klik op Add user → Create new user. Vul mfeusels11@gmail.com en een wachtwoord in, en vink Auto Confirm User aan (vraag bij accounts en wachtwoorden gerust een ouder of vertrouwde volwassene om mee te kijken).
-Verification: mfeusels11@gmail.com staat in de gebruikerslijst met status Confirmed.
-2
-Controleer de API-sleutel onder Project Settings → API
-
-Ga in Supabase naar Project Settings → API (of API Keys). Als sb_publishable_JZuFIuylrbS8aB1NMS9RIw_DXj2VJdi een foutmelding geeft bij createClient, kopieer dan de anon / public sleutel en vervang SUPABASE_PUBLISHABLE_KEY in de code.
-Verification: De inlogknop geeft geen netwerk- of sleutelfout meer na het invullen van e-mail en wachtwoord.
-Aangepaste HTML (met alleen "Eigenaar login", e-mail en wachtwoord)
-HTML
 
 <!-- Vervang het #admin-login-panel blok door dit blok: -->
 <div id="admin-login-panel" class="max-w-md mx-auto bg-bart-card border border-bart-border rounded-2xl p-8">

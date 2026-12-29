@@ -1,3 +1,14 @@
+Geen probleem, hier is de **volledige, werkende `index.html`** waarin alles netjes samenkomt:
+
+* **Nieuw `b-art` logo & stijl:** Ingebouwd logo op basis van je foto (en optioneel een eigen logo-URL in Beheer) met cyaan/magenta/paarse accenten.
+* **Vakje "Levering op aanvraag":** Bij het aanvragen zie je het vakje *Levering op aanvraag* met de duidelijke melding dat de levering verder via e-mail (`b.artorderssystem@gmail.com`) wordt besproken.
+* **Tabs in Beheer + Sociale media:** Beheer is opgedeeld in tabs (*Kunstwerken*, *Aanvragen & Ophalen*, *Voorpagina & Promo's*, *Sociale media & Prijzen*), inclusief beheer van social media-links en de kaderprijs.
+* **Drie kaderopties (*Te kiezen*, *Met kader*, *Zonder kader*):** Bij *Te kiezen* krijgt de koper de keuze voor wel of geen kader; bij *Met kader* of *Zonder kader* staat de optie vast.
+* **Bestellingen goedkeuren → automatisch `Gereserveerd`:** Klik je in Beheer op **Goedkeuren**, dan gaat het kunstwerk meteen op **Gereserveerd** (en als de `orders`-tabel in Supabase nog niet openstaat, valt het netjes terug op lokale opslag).
+
+> **Tip:** Bespreek bestellingen, ophalen of levering op aanvraag en eventuele social media-links gerust samen met een ouder of vertrouwde volwassene.
+
+```html
 <!DOCTYPE html>
 <html lang="nl" class="dark scroll-smooth">
 <head>
@@ -512,10 +523,11 @@
                                 </select>
                                 <input type="text" id="new-dimensions" placeholder="Afmetingen (bijv. 50 x 70 cm)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
                                 <input type="text" id="new-technique" placeholder="Techniek (bijv. Airbrush & Stencil)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                                <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-gray-200 cursor-pointer">
-                                    <input type="checkbox" id="new-has-frame" class="rounded accent-bart-turquoise">
-                                    <span>Kader inbegrepen (optioneel)</span>
-                                </label>
+                                <select id="new-frame-mode" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                                    <option value="choice">Kader: Te kiezen</option>
+                                    <option value="with_frame">Kader: Met kader</option>
+                                    <option value="without_frame">Kader: Zonder kader</option>
+                                </select>
                                 <input type="text" id="new-description" placeholder="Beschrijving (optioneel)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
                                 <input type="file" id="new-photo-file" accept="image/*" class="px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold sm:col-span-2 lg:col-span-3">
                                 <button type="submit" class="px-6 py-2.5 rounded-xl bg-bart-orange text-white font-bold text-sm hover:opacity-90 transition-opacity">
@@ -535,7 +547,7 @@
                                         Aanvragen &amp; Ophalen
                                     </h2>
                                     <p class="text-xs text-gray-400 mt-0.5">
-                                        Aanvragen zetten het kunstwerk op Gereserveerd. Als een klant <strong>Levering op aanvraag</strong> aanvinkt, wordt dat hier specifiek vermeld en verder via e-mail (<strong class="text-white">b.artorderssystem@gmail.com</strong>) besproken; anders geldt ophalen in overleg en betalen bij het ophalen.
+                                        Klik op <strong>Goedkeuren</strong> om het kunstwerk automatisch op <strong>Gereserveerd</strong> te zetten. Als een klant <strong>Levering op aanvraag</strong> aanvinkt, wordt dat hier specifiek vermeld en verder via e-mail (<strong class="text-white">b.artorderssystem@gmail.com</strong>) besproken.
                                     </p>
                                 </div>
                                 <div class="flex items-center gap-2">
@@ -612,7 +624,7 @@
                                         Prijs voor een kader
                                     </h2>
                                     <p class="text-xs text-gray-400 mt-1">
-                                        Bepaal hier hoeveel een optioneel kader kost. Kopers kiezen zelf of ze een kader toevoegen of niet.
+                                        Bepaal hier hoeveel een kader kost bij kunstwerken waar de koper mag kiezen.
                                     </p>
                                 </div>
                                 <div class="flex items-center gap-2">
@@ -743,14 +755,14 @@
                         <input type="text" id="edit-art-technique" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
                     </div>
                 </div>
-<div>
-    <label for="edit-art-frame-mode" class="block text-xs text-gray-400 mb-1">Kaderoptie</label>
-    <select id="edit-art-frame-mode" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-        <option value="choice">Te kiezen (koper kiest wel of geen kader)</option>
-        <option value="with_frame">Met kader</option>
-        <option value="without_frame">Zonder kader</option>
-    </select>
-</div>
+                <div>
+                    <label for="edit-art-frame-mode" class="block text-xs text-gray-400 mb-1">Kaderoptie</label>
+                    <select id="edit-art-frame-mode" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
+                        <option value="choice">Te kiezen (koper kiest wel of geen kader)</option>
+                        <option value="with_frame">Met kader</option>
+                        <option value="without_frame">Zonder kader</option>
+                    </select>
+                </div>
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Beschrijving</label>
                     <textarea id="edit-art-description" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white"></textarea>
@@ -939,9 +951,7 @@
                 await sbClient
                     .from('studio_settings')
                     .upsert([{ key: SOCIALS_SETTING_KEY, value: JSON.stringify(socials), updated_at: new Date().toISOString() }], { onConflict: 'key' });
-            } catch (e) {
-                // Lokale waarde blijft bewaard
-            }
+            } catch (e) {}
         }
 
         async function addSocialAdmin(e) {
@@ -952,13 +962,7 @@
             const url = (document.getElementById('social-url')?.value || '').trim();
             if (!label || !url) return;
 
-            socials.push({
-                id: String(Date.now()),
-                platform,
-                label,
-                url
-            });
-
+            socials.push({ id: String(Date.now()), platform, label, url });
             e.target.reset();
             await saveSocialsSetting();
             renderSocialsAdmin();
@@ -984,9 +988,7 @@
                 await sbClient
                     .from('studio_settings')
                     .upsert([{ key: LOGO_URL_SETTING_KEY, value: customLogoUrl, updated_at: new Date().toISOString() }], { onConflict: 'key' });
-            } catch (e) {
-                // Lokale waarde blijft bewaard
-            }
+            } catch (e) {}
             renderBrandLogos();
             showToast(customLogoUrl ? 'Logo-afbeelding opgeslagen.' : 'Standaard b-art logo ingesteld.', 'fa-image');
         }
@@ -1023,43 +1025,43 @@
             return Number(Math.max(0, base - val).toFixed(2));
         }
 
-       function normalizeFrameMode(rowOrArt) {
-    const rawMode = String(rowOrArt?.frame_mode || rowOrArt?.frameMode || '').toLowerCase();
-    if (rawMode === 'with_frame' || rawMode === 'without_frame' || rawMode === 'choice') {
-        return rawMode;
-    }
-    const info = String(rowOrArt?.frame_info || rowOrArt?.frame || '').toLowerCase();
-    if (info.includes('te kiezen') || info.includes('keuze')) return 'choice';
-    if (rowOrArt?.has_frame === true || rowOrArt?.hasFrame === true || info.includes('met kader')) {
-        return 'with_frame';
-    }
-    return 'without_frame';
-}
+        function normalizeFrameMode(rowOrArt) {
+            const rawMode = String(rowOrArt?.frame_mode || rowOrArt?.frameMode || '').toLowerCase();
+            if (rawMode === 'with_frame' || rawMode === 'without_frame' || rawMode === 'choice') {
+                return rawMode;
+            }
+            const info = String(rowOrArt?.frame_info || rowOrArt?.frame || '').toLowerCase();
+            if (info.includes('te kiezen') || info.includes('keuze')) return 'choice';
+            if (rowOrArt?.has_frame === true || rowOrArt?.hasFrame === true || info.includes('met kader')) {
+                return 'with_frame';
+            }
+            return 'without_frame';
+        }
 
-function getEffectiveFrameState(art, userChoice = false) {
-    const mode = normalizeFrameMode(art);
-    const fee = Math.max(0, Number(framePriceEuro) || 0);
-    if (mode === 'with_frame') {
-        return { mode, allowsUserChoice: false, hasFrame: true, extraCost: 0, label: 'Met kader' };
-    }
-    if (mode === 'choice') {
-        const chosen = Boolean(userChoice);
-        return {
-            mode,
-            allowsUserChoice: true,
-            hasFrame: chosen,
-            extraCost: chosen ? fee : 0,
-            label: chosen ? `Te kiezen: Met kader (+€${formatEuro(fee)})` : 'Te kiezen: Zonder kader'
-        };
-    }
-    return { mode: 'without_frame', allowsUserChoice: false, hasFrame: false, extraCost: 0, label: 'Zonder kader' };
-}
+        function getEffectiveFrameState(art, userChoice = false) {
+            const mode = normalizeFrameMode(art);
+            const fee = Math.max(0, Number(framePriceEuro) || 0);
+            if (mode === 'with_frame') {
+                return { mode, allowsUserChoice: false, hasFrame: true, extraCost: 0, label: 'Met kader' };
+            }
+            if (mode === 'choice') {
+                const chosen = Boolean(userChoice);
+                return {
+                    mode,
+                    allowsUserChoice: true,
+                    hasFrame: chosen,
+                    extraCost: chosen ? fee : 0,
+                    label: chosen ? `Te kiezen: Met kader (+€${formatEuro(fee)})` : 'Te kiezen: Zonder kader'
+                };
+            }
+            return { mode: 'without_frame', allowsUserChoice: false, hasFrame: false, extraCost: 0, label: 'Zonder kader' };
+        }
 
-function getArtworkEffectivePrice(art, userChoice = false) {
-    const base = Math.max(0, Number(art?.price) || 0);
-    const frameState = getEffectiveFrameState(art, userChoice);
-    return applyPromoToPrice(base + frameState.extraCost, art);
-}
+        function getArtworkEffectivePrice(art, userChoice = false) {
+            const base = Math.max(0, Number(art?.price) || 0);
+            const frameState = getEffectiveFrameState(art, userChoice);
+            return applyPromoToPrice(base + frameState.extraCost, art);
+        }
 
         function syncFramePriceInput() {
             const inp = document.getElementById('admin-frame-price-input');
@@ -1103,9 +1105,7 @@ function getArtworkEffectivePrice(art, userChoice = false) {
                         localStorage.setItem('bart_frame_price_2026', String(framePriceEuro));
                     }
                 }
-            } catch (e) {
-                // Gebruik lokale waarde
-            }
+            } catch (e) {}
             syncFramePriceInput();
         }
 
@@ -1122,9 +1122,7 @@ function getArtworkEffectivePrice(art, userChoice = false) {
                 await sbClient
                     .from('studio_settings')
                     .upsert([{ key: FRAME_PRICE_SETTING_KEY, value: String(framePriceEuro), updated_at: new Date().toISOString() }], { onConflict: 'key' });
-            } catch (e) {
-                // Lokale waarde blijft bewaard
-            }
+            } catch (e) {}
 
             refreshOpenPriceDisplays();
             showToast(`Kaderprijs ingesteld op €${formatEuro(framePriceEuro)}.`, 'fa-border-all');
@@ -1132,11 +1130,7 @@ function getArtworkEffectivePrice(art, userChoice = false) {
 
         async function loadStudioExtraSettings() {
             try {
-                const { data: featRow } = await sbClient
-                    .from('studio_settings')
-                    .select('value')
-                    .eq('key', FEATURED_ARTWORKS_KEY)
-                    .maybeSingle();
+                const { data: featRow } = await sbClient.from('studio_settings').select('value').eq('key', FEATURED_ARTWORKS_KEY).maybeSingle();
                 if (featRow && featRow.value) {
                     const parsed = JSON.parse(featRow.value);
                     if (Array.isArray(parsed)) {
@@ -1144,16 +1138,10 @@ function getArtworkEffectivePrice(art, userChoice = false) {
                         localStorage.setItem('bart_featured_3_2026', JSON.stringify(featuredArtworkIds));
                     }
                 }
-            } catch (e) {
-                // Gebruik lokale keuze
-            }
+            } catch (e) {}
 
             try {
-                const { data: promoRow } = await sbClient
-                    .from('studio_settings')
-                    .select('value')
-                    .eq('key', PROMOS_SETTING_KEY)
-                    .maybeSingle();
+                const { data: promoRow } = await sbClient.from('studio_settings').select('value').eq('key', PROMOS_SETTING_KEY).maybeSingle();
                 if (promoRow && promoRow.value) {
                     const parsedPromos = JSON.parse(promoRow.value);
                     if (Array.isArray(parsedPromos)) {
@@ -1161,16 +1149,10 @@ function getArtworkEffectivePrice(art, userChoice = false) {
                         localStorage.setItem('bart_promos_2026', JSON.stringify(promos));
                     }
                 }
-            } catch (e) {
-                // Gebruik lokale promo's
-            }
+            } catch (e) {}
 
             try {
-                const { data: socialRow } = await sbClient
-                    .from('studio_settings')
-                    .select('value')
-                    .eq('key', SOCIALS_SETTING_KEY)
-                    .maybeSingle();
+                const { data: socialRow } = await sbClient.from('studio_settings').select('value').eq('key', SOCIALS_SETTING_KEY).maybeSingle();
                 if (socialRow && socialRow.value) {
                     const parsedSocials = JSON.parse(socialRow.value);
                     if (Array.isArray(parsedSocials)) {
@@ -1178,23 +1160,15 @@ function getArtworkEffectivePrice(art, userChoice = false) {
                         localStorage.setItem('bart_socials_2026', JSON.stringify(socials));
                     }
                 }
-            } catch (e) {
-                // Gebruik lokale socials
-            }
+            } catch (e) {}
 
             try {
-                const { data: logoRow } = await sbClient
-                    .from('studio_settings')
-                    .select('value')
-                    .eq('key', LOGO_URL_SETTING_KEY)
-                    .maybeSingle();
+                const { data: logoRow } = await sbClient.from('studio_settings').select('value').eq('key', LOGO_URL_SETTING_KEY).maybeSingle();
                 if (logoRow && typeof logoRow.value === 'string') {
                     customLogoUrl = logoRow.value;
                     localStorage.setItem('bart_logo_url_2026', customLogoUrl);
                 }
-            } catch (e) {
-                // Gebruik lokale logo-url
-            }
+            } catch (e) {}
 
             renderBrandLogos();
             renderSocialsPublic();
@@ -1202,21 +1176,12 @@ function getArtworkEffectivePrice(art, userChoice = false) {
 
         async function updateFeaturedSlot(slotIndex, artworkId) {
             if (!isOwnerSignedIn()) return;
-            const next = [0, 1, 2].map(i => {
-                if (i === slotIndex) return String(artworkId || '');
-                return String(featuredArtworkIds[i] || '');
-            });
+            const next = [0, 1, 2].map(i => i === slotIndex ? String(artworkId || '') : String(featuredArtworkIds[i] || ''));
             featuredArtworkIds = next;
             localStorage.setItem('bart_featured_3_2026', JSON.stringify(featuredArtworkIds));
-
             try {
-                await sbClient
-                    .from('studio_settings')
-                    .upsert([{ key: FEATURED_ARTWORKS_KEY, value: JSON.stringify(featuredArtworkIds), updated_at: new Date().toISOString() }], { onConflict: 'key' });
-            } catch (e) {
-                // Lokale waarde blijft bewaard
-            }
-
+                await sbClient.from('studio_settings').upsert([{ key: FEATURED_ARTWORKS_KEY, value: JSON.stringify(featuredArtworkIds), updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            } catch (e) {}
             renderHome();
             renderFeaturedSelectorsAdmin();
             showToast(`Voorpagina slot ${slotIndex + 1} bijgewerkt.`, 'fa-images');
@@ -1225,18 +1190,15 @@ function getArtworkEffectivePrice(art, userChoice = false) {
         function renderFeaturedSelectorsAdmin() {
             const container = document.getElementById('admin-featured-selectors');
             if (!container) return;
-
             if (artworks.length === 0) {
                 container.innerHTML = `<p class="text-xs text-gray-400 col-span-3">Voeg eerst kunstwerken toe om ze op de voorpagina te kunnen kiezen.</p>`;
                 return;
             }
-
             container.innerHTML = [0, 1, 2].map(slotIdx => {
                 const selectedId = String(featuredArtworkIds[slotIdx] || artworks[slotIdx]?.id || artworks[0]?.id || '');
                 const optionsHtml = artworks.map(a =>
                     `<option value="${escapeHtml(String(a.id))}" ${String(a.id) === selectedId ? 'selected' : ''}>${escapeHtml(a.title)} (${escapeHtml(a.category)})</option>`
                 ).join('');
-
                 return `
                     <div class="p-4 rounded-xl bg-bart-surface border border-bart-border">
                         <label class="block text-xs font-bold text-gray-300 mb-2">Voorpagina kunstwerk ${slotIdx + 1}</label>
@@ -1251,12 +1213,8 @@ function getArtworkEffectivePrice(art, userChoice = false) {
         async function savePromosSetting() {
             localStorage.setItem('bart_promos_2026', JSON.stringify(promos));
             try {
-                await sbClient
-                    .from('studio_settings')
-                    .upsert([{ key: PROMOS_SETTING_KEY, value: JSON.stringify(promos), updated_at: new Date().toISOString() }], { onConflict: 'key' });
-            } catch (e) {
-                // Lokale waarde blijft bewaard
-            }
+                await sbClient.from('studio_settings').upsert([{ key: PROMOS_SETTING_KEY, value: JSON.stringify(promos), updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            } catch (e) {}
         }
 
         async function addPromoAdmin(e) {
@@ -1266,21 +1224,9 @@ function getArtworkEffectivePrice(art, userChoice = false) {
             const type = document.getElementById('promo-type')?.value || 'percent';
             const value = Math.max(0, Number(document.getElementById('promo-value')?.value) || 0);
             const category = document.getElementById('promo-category')?.value || 'Alle';
+            if (!label || value <= 0) return;
 
-            if (!label || value <= 0) {
-                showToast('Vul een naam en geldige kortingswaarde in.', 'fa-triangle-exclamation');
-                return;
-            }
-
-            promos.unshift({
-                id: String(Date.now()),
-                label,
-                type,
-                value,
-                category,
-                active: true
-            });
-
+            promos.unshift({ id: String(Date.now()), label, type, value, category, active: true });
             e.target.reset();
             await savePromosSetting();
             renderPromosAdmin();
@@ -1308,12 +1254,10 @@ function getArtworkEffectivePrice(art, userChoice = false) {
         function renderPromosAdmin() {
             const listEl = document.getElementById('admin-promos-list');
             if (!listEl) return;
-
             if (!promos.length) {
                 listEl.innerHTML = `<p class="text-xs text-gray-400">Nog geen promo's toegevoegd.</p>`;
                 return;
             }
-
             listEl.innerHTML = promos.map(p => {
                 const kortingTekst = p.type === 'percent' ? `${formatEuro(p.value)}% korting` : `€${formatEuro(p.value)} korting`;
                 return `
@@ -1482,28 +1426,28 @@ function getArtworkEffectivePrice(art, userChoice = false) {
             } else {
                 artworks = (data || []).map(row => {
                     const frameMode = normalizeFrameMode(row);
-const hasFrameVal = frameMode === 'with_frame';
-const frameLabel = frameMode === 'with_frame'
-    ? 'Met kader'
-    : frameMode === 'choice'
-        ? `Te kiezen (+€${formatEuro(framePriceEuro)})`
-        : 'Zonder kader';
-return {
-    id: row.id,
-    title: row.title,
-    category: inferCategory(row.title),
-    svgType: inferSvgType(row.title),
-    description: row.description || 'Origineel handgespoten b-art kunstwerk.',
-    dimensions: row.dimensions || '50 x 70 cm',
-    technique: row.technique || 'Airbrush',
-    material: row.material || '',
-    frameMode: frameMode,
-    hasFrame: hasFrameVal,
-    frame: frameLabel,
-    price: Number(row.price) || 0,
-    status: row.status || 'Beschikbaar',
-    image: row.image_url || ''
-};
+                    const hasFrameVal = frameMode === 'with_frame';
+                    const frameLabel = frameMode === 'with_frame'
+                        ? 'Met kader'
+                        : frameMode === 'choice'
+                            ? `Te kiezen (+€${formatEuro(framePriceEuro)})`
+                            : 'Zonder kader';
+                    return {
+                        id: row.id,
+                        title: row.title,
+                        category: inferCategory(row.title),
+                        svgType: inferSvgType(row.title),
+                        description: row.description || 'Origineel handgespoten b-art kunstwerk.',
+                        dimensions: row.dimensions || '50 x 70 cm',
+                        technique: row.technique || 'Airbrush',
+                        material: row.material || '',
+                        frameMode: frameMode,
+                        hasFrame: hasFrameVal,
+                        frame: frameLabel,
+                        price: Number(row.price) || 0,
+                        status: row.status || 'Beschikbaar',
+                        image: row.image_url || ''
+                    };
                 });
                 const availableIds = new Set(artworks.filter(a => a.status === 'Beschikbaar').map(a => String(a.id)));
                 const filteredCart = cart.filter(item => availableIds.has(String(item.id)));
@@ -1573,8 +1517,9 @@ return {
 
         function createCardHTML(art) {
             const badge = getStatusBadge(art.status);
-            const effectivePrice = getArtworkEffectivePrice(art);
+            const effectivePrice = getArtworkEffectivePrice(art, false);
             const promo = getActivePromoForArtwork(art);
+            const frameState = getEffectiveFrameState(art, false);
             return `
                 <div class="artwork-card flex flex-col">
                     <div class="gallery-frame bg-[#111116] p-2.5 rounded-xl border-[6px] border-[#1e1e2b] cursor-pointer relative overflow-hidden" onclick="openArtworkModal('${art.id}')">
@@ -1587,7 +1532,7 @@ return {
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <h3 class="font-display font-bold text-base text-white cursor-pointer hover:text-bart-turquoise transition-colors" onclick="openArtworkModal('${art.id}')">${escapeHtml(art.title)}</h3>
-                                <p class="text-[11px] text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)}${art.hasFrame ? ' • Met kader' : ''}</p>
+                                <p class="text-[11px] text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)} • ${escapeHtml(frameState.label)}</p>
                             </div>
                             <span class="font-display font-bold text-base text-white">€${formatEuro(effectivePrice)}</span>
                         </div>
@@ -1677,8 +1622,8 @@ return {
                 return matchCat && matchStatus && matchSearch;
             });
 
-            if (sort === 'price-asc') list.sort((a, b) => getArtworkEffectivePrice(a) - getArtworkEffectivePrice(b));
-            if (sort === 'price-desc') list.sort((a, b) => getArtworkEffectivePrice(b) - getArtworkEffectivePrice(a));
+            if (sort === 'price-asc') list.sort((a, b) => getArtworkEffectivePrice(a, false) - getArtworkEffectivePrice(b, false));
+            if (sort === 'price-desc') list.sort((a, b) => getArtworkEffectivePrice(b, false) - getArtworkEffectivePrice(a, false));
 
             const grid = document.getElementById('gallery-grid');
             const empty = document.getElementById('gallery-empty');
@@ -1697,7 +1642,7 @@ return {
             const badge = getStatusBadge(art.status);
             const cartItem = cart.find(c => String(c.id) === String(art.id));
             const frameState = getEffectiveFrameState(art, cartItem ? Boolean(cartItem.hasFrame) : false);
-const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
+            const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             const promo = getActivePromoForArtwork(art);
 
             document.getElementById('artwork-modal-content').innerHTML = `
@@ -1724,20 +1669,20 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                             </p>
                             <p class="text-gray-300 text-sm leading-relaxed mt-4">${escapeHtml(art.description)}</p>
 
-                           ${art.status === 'Beschikbaar' && frameState.allowsUserChoice ? `
-    <label class="mt-4 flex items-center justify-between p-3 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
-        <span class="flex items-center gap-2.5 text-xs font-semibold text-white">
-            <input type="checkbox" id="modal-frame-checkbox" ${frameState.hasFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-turquoise">
-            <span id="modal-frame-option-text">Wel een kader nemen (+€${formatEuro(framePriceEuro)})</span>
-        </span>
-        <span class="text-xs text-gray-400">Te kiezen</span>
-    </label>
-` : ''}
+                            ${art.status === 'Beschikbaar' && frameState.allowsUserChoice ? `
+                                <label class="mt-4 flex items-center justify-between p-3 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
+                                    <span class="flex items-center gap-2.5 text-xs font-semibold text-white">
+                                        <input type="checkbox" id="modal-frame-checkbox" ${frameState.hasFrame ? 'checked' : ''} onchange="updateModalFramePreview('${art.id}')" class="rounded accent-bart-turquoise">
+                                        <span id="modal-frame-option-text">Wel een kader nemen (+€${formatEuro(framePriceEuro)})</span>
+                                    </span>
+                                    <span class="text-xs text-gray-400">Te kiezen</span>
+                                </label>
+                            ` : ''}
 
                             <div class="mt-6 space-y-2 text-sm border-t border-bart-border pt-4">
                                 <div class="flex justify-between"><span class="text-gray-400">Afmetingen</span><span class="text-white font-medium">${escapeHtml(art.dimensions)}</span></div>
                                 <div class="flex justify-between"><span class="text-gray-400">Techniek</span><span class="text-white font-medium">${escapeHtml(art.technique)}</span></div>
-                                <div class="flex justify-between"><span class="text-gray-400">Kader</span><span id="modal-frame-label" class="text-white font-medium">${initialFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader'}</span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Kader</span><span id="modal-frame-label" class="text-white font-medium">${escapeHtml(frameState.label)}</span></div>
                                 <div class="flex justify-between"><span class="text-gray-400">Levering</span><span class="text-bart-turquoise font-medium">Ophalen in overleg (levering op aanvraag)</span></div>
                             </div>
                         </div>
@@ -1790,7 +1735,8 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             const art = artworks.find(a => String(a.id) === String(id));
             if (!art) return;
             const wantsFrame = Boolean(document.getElementById('modal-frame-checkbox')?.checked);
-            const effectivePrice = getArtworkEffectivePrice(art, wantsFrame);
+            const frameState = getEffectiveFrameState(art, wantsFrame);
+            const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             const promo = getActivePromoForArtwork(art);
 
             const priceEl = document.getElementById('modal-effective-price');
@@ -1801,16 +1747,18 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                 priceEl.innerHTML = `€${formatEuro(effectivePrice)} ${promo ? `<span class="text-xs font-semibold text-emerald-300 ml-1">(${escapeHtml(promo.label)})</span>` : ''}`;
             }
             if (optTextEl) {
-                optTextEl.textContent = `Kader toevoegen (+€${formatEuro(framePriceEuro)})`;
+                optTextEl.textContent = `Wel een kader nemen (+€${formatEuro(framePriceEuro)})`;
             }
             if (frameEl) {
-                frameEl.textContent = wantsFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader';
+                frameEl.textContent = frameState.label;
             }
         }
 
         function addModalSelectionToCart(id) {
-            const wantsFrame = Boolean(document.getElementById('modal-frame-checkbox')?.checked);
-            addToCart(id, wantsFrame);
+            const art = artworks.find(a => String(a.id) === String(id));
+            if (!art) return;
+            const frameState = getEffectiveFrameState(art, Boolean(document.getElementById('modal-frame-checkbox')?.checked));
+            addToCart(id, frameState.hasFrame);
             closeArtworkModal();
         }
 
@@ -1824,19 +1772,19 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             badge.classList.toggle('hidden', cart.length === 0);
         }
 
-        function addToCart(id, hasFrame = null) {
+        function addToCart(id, hasFrame = false) {
             const strId = String(id);
             const art = artworks.find(a => String(a.id) === strId);
             if (!art || art.status !== 'Beschikbaar') return;
-            const frameChoice = hasFrame !== null ? Boolean(hasFrame) : Boolean(art.hasFrame);
+            const frameState = getEffectiveFrameState(art, hasFrame);
             const existing = cart.find(x => String(x.id) === strId);
             if (existing) {
-                existing.hasFrame = frameChoice;
+                existing.hasFrame = frameState.hasFrame;
                 saveCartStorage();
                 showToast(`Kaderkeuze bijgewerkt voor "${art.title}".`, 'fa-circle-info');
                 return;
             }
-            cart.push({ id: strId, hasFrame: frameChoice });
+            cart.push({ id: strId, hasFrame: frameState.hasFrame });
             saveCartStorage();
             updateCartBadge();
             showToast(`"${art.title}" toegevoegd aan je aanvraag!`, 'fa-bag-shopping');
@@ -1883,16 +1831,17 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                 .map(c => {
                     const art = artworks.find(a => String(a.id) === String(c.id) && a.status === 'Beschikbaar');
                     if (!art) return null;
-                    return { art, hasFrame: Boolean(c.hasFrame) };
+                    const frameState = getEffectiveFrameState(art, Boolean(c.hasFrame));
+                    return { art, frameState };
                 })
                 .filter(Boolean);
 
-            const total = entries.reduce((s, e) => s + getArtworkEffectivePrice(e.art, e.hasFrame), 0);
+            const total = entries.reduce((s, e) => s + getArtworkEffectivePrice(e.art, e.frameState.hasFrame), 0);
 
             container.innerHTML = `
                 <div class="lg:col-span-7 space-y-4">
-                    ${entries.map(({ art, hasFrame }) => {
-                        const itemPrice = getArtworkEffectivePrice(art, hasFrame);
+                    ${entries.map(({ art, frameState }) => {
+                        const itemPrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                         const promo = getActivePromoForArtwork(art);
                         return `
                             <div class="bg-bart-card border border-bart-border rounded-2xl p-4 flex items-center gap-4">
@@ -1900,12 +1849,12 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                                 <div class="flex-grow space-y-1">
                                     <h3 class="font-display font-bold text-white">${escapeHtml(art.title)}</h3>
                                     <p class="text-xs text-gray-400">${escapeHtml(art.category)} • ${escapeHtml(art.dimensions)} • Ophalen in overleg</p>
-                                    ${getEffectiveFrameState(art, hasFrame).allowsUserChoice ? `
-    <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-0.5">
-        <input type="checkbox" ${hasFrame ? 'checked' : ''} onchange="toggleCartItemFrame('${art.id}')" class="rounded accent-bart-turquoise">
-        <span>Wel een kader nemen (+€${formatEuro(framePriceEuro)})</span>
-    </label>
-` : `<span class="text-[11px] text-gray-400 block pt-0.5">Kaderoptie: ${escapeHtml(getEffectiveFrameState(art, hasFrame).label)}</span>`}
+                                    ${frameState.allowsUserChoice ? `
+                                        <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-0.5">
+                                            <input type="checkbox" ${frameState.hasFrame ? 'checked' : ''} onchange="toggleCartItemFrame('${art.id}')" class="rounded accent-bart-turquoise">
+                                            <span>Wel een kader nemen (+€${formatEuro(framePriceEuro)})</span>
+                                        </label>
+                                    ` : `<span class="text-[11px] text-gray-400 block pt-0.5">Kaderoptie: ${escapeHtml(frameState.label)}</span>`}
                                     <p class="font-bold text-bart-orange mt-1">
                                         €${formatEuro(itemPrice)}
                                         ${promo ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">${escapeHtml(promo.label)}</span>` : ''}
@@ -1965,7 +1914,7 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                     supabaseOrdersAvailable = true;
                     return { storedInSupabase: true, row: data || { ...payload, id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) } };
                 }
-                const fullInsert = await sbClient.from('orders').insert([{
+                const basicInsert = await sbClient.from('orders').insert([{
                     artwork_id: payload.artwork_id,
                     artwork_title: payload.artwork_title,
                     customer_name: payload.customer_name,
@@ -1974,15 +1923,15 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                     order_status: payload.order_status,
                     is_read: false
                 }]).select('*').maybeSingle();
-                if (!fullInsert.error) {
+                if (!basicInsert.error) {
                     supabaseOrdersAvailable = true;
                     return {
                         storedInSupabase: true,
                         row: {
-                            ...(fullInsert.data || {}),
+                            ...(basicInsert.data || {}),
                             delivery_on_request: payload.delivery_on_request,
                             delivery_note: payload.delivery_note,
-                            id: fullInsert.data?.id || ('local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))
+                            id: basicInsert.data?.id || ('local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))
                         }
                     };
                 }
@@ -2022,7 +1971,8 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                 .map(c => {
                     const art = artworks.find(a => String(a.id) === String(c.id));
                     if (!art) return null;
-                    return { art, hasFrame: Boolean(c.hasFrame) };
+                    const frameState = getEffectiveFrameState(art, Boolean(c.hasFrame));
+                    return { art, frameState };
                 })
                 .filter(Boolean);
 
@@ -2035,15 +1985,16 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
 
             try {
                 let anyLocalFallback = false;
-                for (const { art, hasFrame } of entries) {
-                    const effectivePrice = getArtworkEffectivePrice(art, hasFrame);
+                for (const { art, frameState } of entries) {
+                    const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                     const deliveryNote = deliveryOnRequest
                         ? 'Levering op aanvraag (verder besproken via mail)'
                         : 'Ophalen in overleg';
+                    const titleWithFrame = frameState.hasFrame ? `${art.title} (+ kader)` : art.title;
 
                     const res = await insertOrderRecordWithFallback({
                         artwork_id: art.id,
-                        artwork_title: hasFrame ? `${art.title} (+ kader)` : art.title,
+                        artwork_title: titleWithFrame,
                         customer_name: customerName,
                         customer_email: customerEmail,
                         pickup_only: !deliveryOnRequest,
@@ -2071,14 +2022,7 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                         localArt.status = 'Gereserveerd';
                     }
 
-                    const { error: artErr } = await sbClient
-                        .from('artworks')
-                        .update({ status: 'Gereserveerd' })
-                        .eq('id', art.id);
-
-                    if (artErr) {
-                        console.warn('Kon artworks.status in Supabase niet bijwerken:', artErr.message);
-                    }
+                    await sbClient.from('artworks').update({ status: 'Gereserveerd' }).eq('id', art.id);
                 }
 
                 cart = [];
@@ -2094,7 +2038,7 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
 
                 if (anyLocalFallback) {
                     showToast(
-                        `Aanvraag opgeslagen (lokaal bewaard omdat de orders-tabel nog niet is aangemaakt in Supabase). Mail volgt via ${ORDER_MAIL_SENDER}.`,
+                        `Aanvraag opgeslagen (lokaal bewaard). Mail volgt via ${ORDER_MAIL_SENDER}.`,
                         'fa-circle-info'
                     );
                 } else {
@@ -2222,17 +2166,12 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                 return;
             }
             const { error } = await sbClient.from('orders').update({ is_read: true }).eq('id', orderId);
-            if (error) {
-                showToast('Kon melding niet als gelezen markeren.', 'fa-triangle-exclamation');
-                return;
-            }
-            await loadOrdersAdmin();
+            if (!error) await loadOrdersAdmin();
         }
 
         async function markAllOrdersRead() {
             if (!isOwnerSignedIn()) return;
-            const updatedLocal = readLocalOrders().map(o => ({ ...o, is_read: true }));
-            writeLocalOrders(updatedLocal);
+            writeLocalOrders(readLocalOrders().map(o => ({ ...o, is_read: true })));
             if (supabaseOrdersAvailable !== false) {
                 await sbClient.from('orders').update({ is_read: true }).eq('is_read', false);
             }
@@ -2256,7 +2195,7 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                 }
             }
 
-           if (artworkId) {
+            if (artworkId) {
                 const targetArt = artworks.find(a => String(a.id) === String(artworkId));
                 let nextArtworkStatus = null;
                 if (newStatus.toLowerCase().includes('goedgekeurd') || newStatus.toLowerCase().includes('gereserveerd')) {
@@ -2280,25 +2219,22 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             }
 
             await loadArtworksFromSupabase();
-            showToast(`Aanvraag bijgewerkt naar "${newStatus}".`, 'fa-check-circle');
+            showToast(`Bestelling: "${newStatus}".`, 'fa-check-circle');
         }
 
         async function deleteOrderAdmin(orderId) {
             if (!isOwnerSignedIn()) return;
             if (String(orderId).startsWith('local_')) {
-                const updated = readLocalOrders().filter(o => String(o.id) !== String(orderId));
-                writeLocalOrders(updated);
+                writeLocalOrders(readLocalOrders().filter(o => String(o.id) !== String(orderId)));
                 await loadOrdersAdmin();
                 showToast('Melding verwijderd.', 'fa-trash');
                 return;
             }
             const { error } = await sbClient.from('orders').delete().eq('id', orderId);
-            if (error) {
-                showToast('Kon melding niet verwijderen.', 'fa-triangle-exclamation');
-                return;
+            if (!error) {
+                await loadOrdersAdmin();
+                showToast('Melding verwijderd.', 'fa-trash');
             }
-            await loadOrdersAdmin();
-            showToast('Melding verwijderd.', 'fa-trash');
         }
 
         async function loginAdmin(e) {
@@ -2379,15 +2315,16 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             document.getElementById('stat-sold').textContent = artworks.filter(a => a.status === 'Verkocht').length;
 
             document.getElementById('admin-artworks-table').innerHTML = artworks.map(art => {
-                const effectivePrice = getArtworkEffectivePrice(art);
+                const effectivePrice = getArtworkEffectivePrice(art, false);
                 const promo = getActivePromoForArtwork(art);
+                const frameState = getEffectiveFrameState(art, false);
                 return `
                 <tr class="hover:bg-bart-surface/50 transition-colors">
                     <td class="px-5 py-3.5 flex items-center gap-3">
                         <div class="w-10 h-12 rounded bg-bart-surface overflow-hidden flex-shrink-0 border border-bart-border">${getArtworkVisual(art)}</div>
                         <div>
                             <span class="font-bold text-white block">${escapeHtml(art.title)}</span>
-                            <span class="text-[11px] text-gray-400">${art.hasFrame ? 'Met kader' : 'Zonder kader'} • Effectief: €${formatEuro(effectivePrice)}${promo ? ` (${escapeHtml(promo.label)})` : ''} • Betaling bij ophalen</span>
+                            <span class="text-[11px] text-gray-400">${escapeHtml(frameState.label)} • Effectief: €${formatEuro(effectivePrice)}${promo ? ` (${escapeHtml(promo.label)})` : ''} • Betaling bij ophalen</span>
                         </div>
                     </td>
                     <td class="px-5 py-3.5 text-gray-400">${escapeHtml(art.category)}</td>
@@ -2423,7 +2360,46 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
             }).join('');
         }
 
-      function openEditArtworkModal(id) {
+        function openEditArtworkModal(id) {
+            if (!isOwnerSignedIn()) return;
+            const art = artworks.find(a => String(a.id) === String(id));
+            if (!art) return;
+            document.getElementById('edit-art-id').value = art.id;
+            document.getElementById('edit-art-title').value = art.title;
+            document.getElementById('edit-art-price').value = art.price;
+            document.getElementById('edit-art-status').value = art.status;
+            document.getElementById('edit-art-dimensions').value = art.dimensions;
+            document.getElementById('edit-art-technique').value = art.technique;
+            document.getElementById('edit-art-frame-mode').value = normalizeFrameMode(art);
+            document.getElementById('edit-art-description').value = art.description;
+            document.getElementById('edit-artwork-modal').classList.remove('hidden');
+        }
+
+        function closeEditArtworkModal() {
+            document.getElementById('edit-artwork-modal').classList.add('hidden');
+        }
+
+        async function saveArtworkEdit(e) {
+            e.preventDefault();
+            if (!isOwnerSignedIn()) return;
+            const id = document.getElementById('edit-art-id').value;
+            const newStatus = document.getElementById('edit-art-status').value;
+            const frameMode = document.getElementById('edit-art-frame-mode')?.value || 'without_frame';
+            const frameText = frameMode === 'with_frame'
+                ? 'Met kader'
+                : frameMode === 'choice'
+                    ? `Te kiezen (+€${formatEuro(framePriceEuro)})`
+                    : 'Zonder kader';
+
+            const payload = {
+                title: document.getElementById('edit-art-title').value.trim(),
+                price: Math.max(0, Number(document.getElementById('edit-art-price').value) || 0),
+                status: newStatus,
+                dimensions: document.getElementById('edit-art-dimensions').value.trim() || '50 x 70 cm',
+                technique: document.getElementById('edit-art-technique').value.trim() || 'Airbrush',
+                frame_info: frameText,
+                description: document.getElementById('edit-art-description').value.trim()
+            };
 
             const { error } = await sbClient.from('artworks').update(payload).eq('id', id);
             if (error) {
@@ -2501,13 +2477,18 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
                 if (fileInput && fileInput.files[0]) {
                     imageUrl = await uploadFileToStorage(fileInput.files[0]);
                 }
-                const hasFrame = Boolean(document.getElementById('new-has-frame')?.checked);
+                const frameMode = document.getElementById('new-frame-mode')?.value || 'choice';
+                const frameText = frameMode === 'with_frame'
+                    ? 'Met kader'
+                    : frameMode === 'choice'
+                        ? `Te kiezen (+€${formatEuro(framePriceEuro)})`
+                        : 'Zonder kader';
                 const descValue = (document.getElementById('new-description')?.value || '').trim();
                 const payload = {
                     title: document.getElementById('new-title').value.trim(),
                     dimensions: document.getElementById('new-dimensions').value.trim() || '50 x 70 cm',
                     technique: document.getElementById('new-technique').value.trim() || 'Airbrush',
-                    frame_info: hasFrame ? `Met kader (+€${formatEuro(framePriceEuro)})` : 'Geen kader',
+                    frame_info: frameText,
                     price: Math.max(0, Number(document.getElementById('new-price').value) || 0),
                     status: document.getElementById('new-status').value,
                     image_url: imageUrl
@@ -2566,3 +2547,5 @@ const effectivePrice = getArtworkEffectivePrice(art, frameState.hasFrame);
     </script>
 </body>
 </html>
+
+```

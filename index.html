@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="nl" class="dark scroll-smooth">
 <head>
@@ -544,7 +543,7 @@
                                     <button type="button" onclick="markAllOrdersRead()" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise transition-colors">
                                         Alles als gelezen markeren
                                     </button>
-                                    <button type="button" onclick="loadOrdersAdmin()" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-white transition-colors">
+                                    <button type="button" onclick="loadOrdersAdmin(true)" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-white transition-colors">
                                         <i class="fa-solid fa-rotate-right mr-1"></i> Vernieuwen
                                     </button>
                                 </div>
@@ -1088,7 +1087,9 @@
                     .eq('key', FRAME_PRICE_SETTING_KEY)
                     .maybeSingle();
 
-                if (!error && data && data.value !== null && data.value !== undefined && data.value !== '') {
+                if (error) {
+                    console.warn('Kon kaderprijs niet uit Supabase laden:', error.message);
+                } else if (data && data.value !== null && data.value !== undefined && data.value !== '') {
                     const parsed = Number(data.value);
                     if (!Number.isNaN(parsed) && parsed >= 0) {
                         framePriceEuro = parsed;
@@ -1097,6 +1098,7 @@
                 }
             } catch (e) {}
             syncFramePriceInput();
+            refreshOpenPriceDisplays();
         }
 
         async function updateFramePriceAdmin(val) {
@@ -1107,15 +1109,25 @@
 
             framePriceEuro = parsed;
             localStorage.setItem('bart_frame_price_2026', String(framePriceEuro));
+            refreshOpenPriceDisplays();
 
             try {
-                await sbClient
+                const { error } = await sbClient
                     .from('studio_settings')
-                    .upsert([{ key: FRAME_PRICE_SETTING_KEY, value: String(framePriceEuro), updated_at: new Date().toISOString() }], { onConflict: 'key' });
-            } catch (e) {}
+                    .upsert(
+                        [{ key: FRAME_PRICE_SETTING_KEY, value: String(framePriceEuro), updated_at: new Date().toISOString() }],
+                        { onConflict: 'key' }
+                    );
+                if (error) {
+                    showToast('Kaderprijs lokaal aangepast, maar opslaan in Supabase mislukte: ' + error.message, 'fa-triangle-exclamation');
+                    return;
+                }
+            } catch (e) {
+                showToast('Kon kaderprijs niet opslaan in Supabase.', 'fa-triangle-exclamation');
+                return;
+            }
 
-            refreshOpenPriceDisplays();
-            showToast(`Kaderprijs ingesteld op €${formatEuro(framePriceEuro)}.`, 'fa-border-all');
+            showToast(`Kaderprijs voor iedereen op €${formatEuro(framePriceEuro)} gezet.`, 'fa-border-all');
         }
 
         async function loadStudioExtraSettings() {
@@ -1451,7 +1463,7 @@
             updateCartBadge();
             if (isOwnerSignedIn()) {
                 renderAdmin();
-                await loadOrdersAdmin();
+                await loadOrdersAdmin(false);
             }
         }
 
@@ -1898,36 +1910,39 @@
         }
 
         async function insertOrderRecordWithFallback(payload) {
-            if (supabaseOrdersAvailable !== false) {
-                const { data, error } = await sbClient.from('orders').insert([payload]).select('*').maybeSingle();
-                if (!error) {
-                    supabaseOrdersAvailable = true;
-                    return { storedInSupabase: true, row: data || { ...payload, id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) } };
-                }
-                const basicInsert = await sbClient.from('orders').insert([{
-                    artwork_id: payload.artwork_id,
-                    artwork_title: payload.artwork_title,
-                    customer_name: payload.customer_name,
-                    customer_email: payload.customer_email,
-                    total_price: payload.total_price,
-                    order_status: payload.order_status,
-                    is_read: false
-                }]).select('*').maybeSingle();
-                if (!basicInsert.error) {
-                    supabaseOrdersAvailable = true;
-                    return {
-                        storedInSupabase: true,
-                        row: {
-                            ...(basicInsert.data || {}),
-                            delivery_on_request: payload.delivery_on_request,
-                            delivery_note: payload.delivery_note,
-                            id: basicInsert.data?.id || ('local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))
-                        }
-                    };
-                }
-                supabaseOrdersAvailable = false;
+            const fullRes = await sbClient.from('orders').insert([payload]).select('*').maybeSingle();
+            if (!fullRes.error) {
+                supabaseOrdersAvailable = true;
+                return {
+                    storedInSupabase: true,
+                    row: fullRes.data || { ...payload, id: 'db_' + Date.now() }
+                };
             }
 
+            const basicRes = await sbClient.from('orders').insert([{
+                artwork_id: payload.artwork_id,
+                artwork_title: payload.artwork_title,
+                customer_name: payload.customer_name,
+                customer_email: payload.customer_email,
+                total_price: payload.total_price,
+                order_status: payload.order_status,
+                is_read: false
+            }]).select('*').maybeSingle();
+
+            if (!basicRes.error) {
+                supabaseOrdersAvailable = true;
+                return {
+                    storedInSupabase: true,
+                    row: {
+                        ...(basicRes.data || {}),
+                        delivery_on_request: payload.delivery_on_request,
+                        delivery_note: payload.delivery_note,
+                        id: basicRes.data?.id || ('db_' + Date.now())
+                    }
+                };
+            }
+
+            supabaseOrdersAvailable = false;
             const localRow = {
                 ...payload,
                 id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
@@ -1938,7 +1953,7 @@
             const existing = readLocalOrders();
             existing.unshift(localRow);
             writeLocalOrders(existing);
-            return { storedInSupabase: false, row: localRow };
+            return { storedInSupabase: false, row: localRow, dbError: basicRes.error.message || fullRes.error.message };
         }
 
         async function submitPickupOrder(e) {
@@ -2022,7 +2037,7 @@
                 renderGallery();
                 if (isOwnerSignedIn()) {
                     renderAdmin();
-                    await loadOrdersAdmin();
+                    await loadOrdersAdmin(false);
                 }
                 renderCart();
 
@@ -2054,12 +2069,16 @@
             return statusStr.includes('levering op aanvraag') || noteStr.includes('levering op aanvraag');
         }
 
-        async function loadOrdersAdmin() {
+        async function loadOrdersAdmin(fromRefreshButton = false) {
             if (!isOwnerSignedIn()) return;
             const listEl = document.getElementById('admin-orders-list');
             const bannerEl = document.getElementById('admin-unread-banner');
             const navBadgeEl = document.getElementById('admin-nav-badge');
             const tabBadgeEl = document.getElementById('admin-tab-orders-badge');
+
+            if (fromRefreshButton && listEl) {
+                listEl.innerHTML = `<p class="text-xs text-bart-turquoise"><i class="fa-solid fa-rotate-right fa-spin mr-1"></i> Aanvragen vernieuwen...</p>`;
+            }
 
             const localOrders = readLocalOrders();
             let dbOrders = [];
@@ -2074,9 +2093,19 @@
                 dbOrders = data || [];
             } else {
                 supabaseOrdersAvailable = false;
+                if (fromRefreshButton) {
+                    showToast('Kon orders niet uit Supabase laden: ' + error.message, 'fa-triangle-exclamation');
+                }
             }
 
-            adminOrders = [...dbOrders, ...localOrders];
+            const seenIds = new Set(dbOrders.map(o => String(o.id)));
+            const uniqueLocal = localOrders.filter(o => !seenIds.has(String(o.id)));
+            adminOrders = [...dbOrders, ...uniqueLocal];
+
+            if (fromRefreshButton && !error) {
+                showToast('Aanvragen vernieuwd.', 'fa-rotate-right');
+            }
+
             const unreadCount = adminOrders.filter(o => !o.is_read).length;
 
             if (bannerEl) {
@@ -2152,11 +2181,11 @@
             if (String(orderId).startsWith('local_')) {
                 const updated = readLocalOrders().map(o => String(o.id) === String(orderId) ? { ...o, is_read: true } : o);
                 writeLocalOrders(updated);
-                await loadOrdersAdmin();
+                await loadOrdersAdmin(false);
                 return;
             }
             const { error } = await sbClient.from('orders').update({ is_read: true }).eq('id', orderId);
-            if (!error) await loadOrdersAdmin();
+            if (!error) await loadOrdersAdmin(false);
         }
 
         async function markAllOrdersRead() {
@@ -2165,7 +2194,7 @@
             if (supabaseOrdersAvailable !== false) {
                 await sbClient.from('orders').update({ is_read: true }).eq('is_read', false);
             }
-            await loadOrdersAdmin();
+            await loadOrdersAdmin(false);
             showToast('Alle meldingen als gelezen gemarkeerd.', 'fa-check');
         }
 
@@ -2216,13 +2245,13 @@
             if (!isOwnerSignedIn()) return;
             if (String(orderId).startsWith('local_')) {
                 writeLocalOrders(readLocalOrders().filter(o => String(o.id) !== String(orderId)));
-                await loadOrdersAdmin();
+                await loadOrdersAdmin(false);
                 showToast('Melding verwijderd.', 'fa-trash');
                 return;
             }
             const { error } = await sbClient.from('orders').delete().eq('id', orderId);
             if (!error) {
-                await loadOrdersAdmin();
+                await loadOrdersAdmin(false);
                 showToast('Melding verwijderd.', 'fa-trash');
             }
         }
@@ -2283,7 +2312,7 @@
                 syncFramePriceInput();
                 switchAdminTab(activeAdminTab);
                 renderAdmin();
-                loadOrdersAdmin();
+                loadOrdersAdmin(false);
             } else {
                 loginPanel.classList.remove('hidden');
                 dashPanel.classList.add('hidden');
@@ -2524,6 +2553,40 @@
             window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
         }
 
+        function subscribeRealtimeUpdates() {
+            try {
+                sbClient
+                    .channel('bart-studio-live')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'studio_settings' }, async () => {
+                        await loadFramePriceSetting();
+                        await loadStudioExtraSettings();
+                        refreshOpenPriceDisplays();
+                    })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'artworks' }, async () => {
+                        await loadArtworksFromSupabase();
+                    })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, async () => {
+                        if (isOwnerSignedIn()) {
+                            await loadOrdersAdmin(false);
+                        }
+                    })
+                    .subscribe();
+            } catch (e) {}
+
+            window.addEventListener('storage', async (ev) => {
+                if (ev.key === 'bart_frame_price_2026') {
+                    const parsed = Number(ev.newValue);
+                    if (!Number.isNaN(parsed) && parsed >= 0) {
+                        framePriceEuro = parsed;
+                        syncFramePriceInput();
+                        refreshOpenPriceDisplays();
+                    }
+                } else if (ev.key === LOCAL_ORDERS_KEY && isOwnerSignedIn()) {
+                    await loadOrdersAdmin(false);
+                }
+            });
+        }
+
         window.onload = async function() {
             renderBrandLogos();
             renderSocialsPublic();
@@ -2533,9 +2596,8 @@
             await loadStudioExtraSettings();
             await loadArtworksFromSupabase();
             updateAdminVisibility();
+            subscribeRealtimeUpdates();
         };
     </script>
 </body>
 </html>
-
-```

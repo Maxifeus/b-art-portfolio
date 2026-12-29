@@ -193,17 +193,13 @@
                             </p>
 
                             <p class="text-gray-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                                Originele airbrush- en streetart-kunstwerken uit het <strong class="text-white">Portfolio 2026</strong>: de series <em>Amour</em>, <em>Knight</em> en <em>Astronaut</em>. Elk werk is met de hand gespoten en eenmalig (1/1). Ophalen in overleg (geen verzending), met 5% aanbetaling bij reservering.
+                                Originele airbrush- en streetart-kunstwerken uit het <strong class="text-white">Portfolio 2026</strong>: de series <em>Amour</em>, <em>Knight</em> en <em>Astronaut</em>. Elk werk is met de hand gespoten en eenmalig (1/1). Ophalen in overleg (geen verzending), met €5,00 aanbetaling bij bestelling en de rest plaatselijk betaald bij ophalen.
                             </p>
 
                             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
                                 <button type="button" id="btn-discover-art" onclick="discoverArtworks()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold tracking-wide hover:opacity-95 active:scale-[0.99] transition-all glow-orange flex items-center justify-center gap-2.5 cursor-pointer">
                                     <span>Ontdek de kunstwerken</span>
                                     <i class="fa-solid fa-arrow-right"></i>
-                                </button>
-                                <button type="button" onclick="navigate('admin')" class="w-full sm:w-auto px-6 py-4 rounded-xl bg-bart-card border border-bart-border text-gray-200 font-medium hover:border-bart-turquoise/60 hover:text-bart-turquoise transition-all flex items-center justify-center gap-2 cursor-pointer">
-                                    <i class="fa-solid fa-sliders"></i>
-                                    <span>Beheer</span>
                                 </button>
                             </div>
                         </div>
@@ -252,13 +248,9 @@
                         <span class="text-bart-orange text-xs font-bold uppercase tracking-[0.2em]">Portfolio 2026 • Collectie</span>
                         <h1 class="font-display font-bold text-4xl sm:text-5xl text-white mt-1.5">Kunstgalerij</h1>
                         <p class="text-gray-400 mt-2 max-w-2xl">
-                            Bekijk alle originele B-art werken. Reserveren gebeurt op basis van ophalen (geen verzending) met 5% aanbetaling en 95% bij ophalen.
+                            Bekijk alle originele B-art werken. Ophalen (geen verzending): €5,00 aanbetaling bij bestelling en de rest plaatselijk betaald bij ophalen.
                         </p>
                     </div>
-                    <button type="button" onclick="navigate('admin')" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-bart-card border border-bart-turquoise/40 text-bart-turquoise text-xs font-bold hover:bg-bart-turquoise/10 transition-colors flex items-center gap-2">
-                        <i class="fa-solid fa-sliders"></i>
-                        Beheer
-                    </button>
                 </div>
 
                 <div id="category-pills" class="flex flex-wrap items-center gap-2 mb-5"></div>
@@ -336,7 +328,7 @@
                         B-art is een onafhankelijk kunstenaar gespecialiseerd in handgespoten airbrushkunst en rauwe streetart. Elk werk combineert krachtige stencil-silhouetten met levendige kleurspetters en subtiele spuitnevels.
                     </p>
                     <p>
-                        In het <strong class="text-white">Portfolio 2026</strong> staan herkenbare series centraal, waaronder <em>Amour</em>, <em>Knight</em> en <em>Astronaut</em>. Elk kunstwerk is uniek (1/1) en wordt na reservering opgehaald (geen verzending).
+                        In het <strong class="text-white">Portfolio 2026</strong> staan herkenbare series centraal, waaronder <em>Amour</em>, <em>Knight</em> en <em>Astronaut</em>. Elk kunstwerk is uniek (1/1) en wordt na bestelling opgehaald (geen verzending).
                     </p>
                 </div>
             </div>
@@ -377,7 +369,7 @@
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <h1 class="font-display font-bold text-4xl text-white mb-2">Winkelwagen &amp; Reserveren</h1>
                 <p class="text-gray-400 mb-8">
-                    Elk kunstwerk is uniek (1/1). <strong class="text-white">Ophalen — geen verzending.</strong> Je betaalt nu <strong class="text-bart-orange">5% aanbetaling</strong> (via Payconiq QR of in overleg) en het restbedrag (95%) bij het ophalen.
+                    Elk kunstwerk is uniek (1/1). <strong class="text-white">Ophalen — geen verzending.</strong> Aanbetaling is altijd <strong class="text-bart-orange">€5,00</strong> (via Payconiq QR-code) en de rest wordt <strong class="text-emerald-400">plaatselijk betaald bij het ophalen</strong>.
                 </p>
                 <div id="cart-container" class="grid lg:grid-cols-12 gap-8"></div>
             </div>
@@ -438,12 +430,12 @@
                                     Payconiq QR-code voor betaling
                                 </h2>
                                 <p class="text-xs text-gray-400 leading-relaxed">
-                                    Upload hier je Payconiq QR-code afbeelding (PNG/JPG/WEBP). Deze QR-code wordt bij het reserveren in de winkelwagen getoond zodat kopers de 5% aanbetaling of betaling bij ophalen via Payconiq kunnen scannen.
+                                    Voeg hier je Payconiq QR-code toe. Kopers zien deze QR-code bij hun bestelling voor de <strong>€5,00</strong> aanbetaling; de rest wordt plaatselijk betaald bij het ophalen.
                                 </p>
                                 <div class="flex flex-wrap items-center gap-3 pt-2">
                                     <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-bart-turquoise/15 border border-bart-turquoise/50 text-bart-turquoise text-xs font-bold hover:bg-bart-turquoise/25 transition-colors">
                                         <i class="fa-solid fa-upload"></i>
-                                        <span>Payconiq QR uploaden</span>
+                                        <span>Payconiq QR-code toevoegen</span>
                                         <input type="file" id="payconiq-qr-file" accept="image/*" class="hidden" onchange="uploadPayconiqQr(event)">
                                     </label>
                                     <button type="button" id="payconiq-remove-btn" onclick="removePayconiqQr()" class="hidden px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-300 hover:text-bart-red transition-colors">
@@ -457,7 +449,7 @@
                         </div>
                     </div>
 
-                    <!-- Meldingen & Bestellingen (ophalen + 5% aanbetaling) -->
+                    <!-- Meldingen & Bestellingen (ophalen + €5 aanbetaling + rest plaatselijk) -->
                     <div id="admin-notifications-section" class="bg-bart-card border border-bart-orange/40 rounded-2xl p-6 mb-8">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                             <div>
@@ -465,7 +457,7 @@
                                     <i class="fa-solid fa-bell text-bart-orange"></i>
                                     Bestelmeldingen &amp; Ophalen
                                 </h2>
-                                <p class="text-xs text-gray-400 mt-0.5">Nieuwe reserveringen zetten het kunstwerk automatisch op Gereserveerd (ophalen — geen verzending).</p>
+                                <p class="text-xs text-gray-400 mt-0.5">Nieuwe bestellingen zetten het kunstwerk op Gereserveerd (ophalen — geen verzending; €5,00 aanbetaling, rest plaatselijk).</p>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="markAllOrdersRead()" class="px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise transition-colors">
@@ -560,7 +552,6 @@
             </div>
             <div class="flex items-center gap-6">
                 <button type="button" onclick="navigate('galerij')" class="hover:text-white transition-colors">Galerij</button>
-                <button type="button" onclick="navigate('admin')" class="hover:text-bart-turquoise transition-colors">Beheer</button>
                 <button type="button" onclick="navigate('contact')" class="hover:text-white transition-colors">Contact</button>
             </div>
             <p class="text-xs text-gray-500">© 2026 B-art Studio</p>
@@ -638,6 +629,7 @@
         const OWNER_EMAIL = "mfeusels11@gmail.com";
         const STORAGE_BUCKET = "artworks";
         const PAYCONIQ_SETTING_KEY = "payconiq_qr_url";
+        const FIXED_DEPOSIT_EURO = 5;
 
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let currentUser = null;
@@ -659,8 +651,8 @@
 
         function calculateDepositSplit(totalPrice) {
             const total = Math.max(0, Number(totalPrice) || 0);
-            const deposit = Number((total * 0.05).toFixed(2));
-            const remaining = Number((total - deposit).toFixed(2));
+            const deposit = Number(Math.min(FIXED_DEPOSIT_EURO, total).toFixed(2));
+            const remaining = Number(Math.max(0, total - deposit).toFixed(2));
             return { total, deposit, remaining };
         }
 
@@ -695,7 +687,7 @@
                     localStorage.setItem('bart_payconiq_qr_2026', payconiqQrUrl);
                 }
             } catch (e) {
-                // Gebruik lokale fallback indien tabel nog niet bestaat
+                // Gebruik lokale fallback
             }
             renderPayconiqPreview();
             if (document.getElementById('view-winkelwagen')?.classList.contains('active')) {
@@ -737,7 +729,7 @@
             try {
                 await sbClient.from('studio_settings').delete().eq('key', PAYCONIQ_SETTING_KEY);
             } catch (e) {
-                // Negeer fout indien tabel niet bestaat
+                // Negeer fout
             }
             renderPayconiqPreview();
             showToast('Payconiq QR-code verwijderd.', 'fa-trash');
@@ -973,7 +965,7 @@
                             </div>
                             <span class="font-display font-bold text-base text-white">€${formatEuro(art.price)}</span>
                         </div>
-                        <p class="text-[11px] text-gray-400 mt-1">5% aanbetaling: €${formatEuro(split.deposit)} • Ophalen</p>
+                        <p class="text-[11px] text-gray-400 mt-1">Aanbetaling: €${formatEuro(split.deposit)} • Rest plaatselijk bij ophalen</p>
                         <div class="mt-3 pt-2.5 border-t border-bart-border/60 flex items-center justify-between">
                             <button type="button" onclick="openArtworkModal('${art.id}')" class="text-xs font-medium text-gray-400 hover:text-white">Bekijk details</button>
                             ${art.status === 'Beschikbaar'
@@ -1080,7 +1072,7 @@
                             <h2 class="font-display font-bold text-3xl text-white mt-1">${escapeHtml(art.title)}</h2>
                             <p class="font-display font-bold text-2xl text-bart-orange mt-2">€${formatEuro(art.price)}</p>
                             <p class="text-xs text-gray-300 mt-1">
-                                5% aanbetaling: <strong>€${formatEuro(split.deposit)}</strong> • Restbedrag bij ophalen: <strong>€${formatEuro(split.remaining)}</strong> (geen verzending)
+                                Aanbetaling: <strong>€${formatEuro(split.deposit)}</strong> • Rest plaatselijk bij ophalen: <strong>€${formatEuro(split.remaining)}</strong> (geen verzending)
                             </p>
                             <p class="text-gray-300 text-sm leading-relaxed mt-4">${escapeHtml(art.description)}</p>
                             <div class="mt-6 space-y-2 text-sm border-t border-bart-border pt-4">
@@ -1154,15 +1146,15 @@
                     <div class="p-4 rounded-xl bg-bart-surface border border-bart-turquoise/40 flex flex-col sm:flex-row items-center gap-4">
                         <img src="${escapeHtml(payconiqQrUrl)}" alt="Payconiq QR-code" class="w-28 h-28 object-contain bg-white p-1.5 rounded-lg flex-shrink-0">
                         <div class="text-xs text-gray-300 space-y-1">
-                            <p class="font-bold text-bart-turquoise text-sm"><i class="fa-solid fa-qrcode mr-1"></i> Betalen met Payconiq</p>
-                            <p>Scan de QR-code met je Payconiq / bankapp voor de 5% aanbetaling (<strong>€${formatEuro(split.deposit)}</strong>) of betaling bij ophalen.</p>
+                            <p class="font-bold text-bart-turquoise text-sm"><i class="fa-solid fa-qrcode mr-1"></i> Payconiq QR-code (€${formatEuro(split.deposit)} aanbetaling)</p>
+                            <p>Scan de Payconiq QR-code voor de <strong>€${formatEuro(split.deposit)}</strong> aanbetaling. Het resterende bedrag van <strong>€${formatEuro(split.remaining)}</strong> wordt plaatselijk betaald bij het ophalen.</p>
                         </div>
                     </div>
                 `
                 : `
                     <div class="p-3 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400">
                         <i class="fa-solid fa-qrcode mr-1.5 text-bart-turquoise"></i>
-                        Payconiq QR-code wordt in het beheer ingesteld.
+                        Aanbetaling: <strong>€${formatEuro(split.deposit)}</strong> via Payconiq QR • Rest <strong>€${formatEuro(split.remaining)}</strong> plaatselijk bij ophalen.
                     </div>
                 `;
 
@@ -1176,7 +1168,7 @@
                                 <div class="flex-grow">
                                     <h3 class="font-display font-bold text-white">${escapeHtml(item.title)}</h3>
                                     <p class="text-xs text-gray-400">${escapeHtml(item.category)} • ${escapeHtml(item.dimensions)} • Ophalen</p>
-                                    <p class="font-bold text-bart-orange mt-1">€${formatEuro(item.price)} <span class="text-xs font-normal text-gray-400">(5% aanbetaling: €${formatEuro(itemSplit.deposit)})</span></p>
+                                    <p class="font-bold text-bart-orange mt-1">€${formatEuro(item.price)} <span class="text-xs font-normal text-gray-400">(aanbetaling: €${formatEuro(itemSplit.deposit)} • rest plaatselijk: €${formatEuro(itemSplit.remaining)})</span></p>
                                 </div>
                                 <button type="button" onclick="removeFromCart('${item.id}')" class="p-2 text-gray-400 hover:text-bart-red" title="Verwijderen"><i class="fa-solid fa-trash"></i></button>
                             </div>
@@ -1185,9 +1177,9 @@
                 </div>
                 <div class="lg:col-span-5">
                     <form onsubmit="submitPickupOrder(event)" class="bg-bart-card border border-bart-border rounded-2xl p-6 space-y-4">
-                        <h3 class="font-display font-bold text-xl text-white">Reserveren &amp; Ophalen</h3>
+                        <h3 class="font-display font-bold text-xl text-white">Bestelling plaatsen &amp; Ophalen</h3>
                         <div class="p-3 rounded-xl bg-bart-surface border border-bart-turquoise/30 text-xs text-bart-turquoise">
-                            <strong>Ophalen — geen verzending.</strong> Bij het plaatsen van je bestelling wordt het kunstwerk op <strong>Gereserveerd</strong> gezet. Je betaalt nu 5% aanbetaling en het restbedrag bij het ophalen.
+                            <strong>Ophalen — geen verzending.</strong> Aanbetaling: <strong>€${formatEuro(split.deposit)}</strong> • De rest (<strong>€${formatEuro(split.remaining)}</strong>) wordt plaatselijk betaald bij het ophalen.
                         </div>
                         ${payconiqBlock}
                         <div>
@@ -1198,18 +1190,14 @@
                             <label for="order-customer-email" class="block text-xs font-semibold text-gray-300 mb-1.5">E-mailadres *</label>
                             <input type="email" id="order-customer-email" required placeholder="naam@voorbeeld.nl" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-orange">
                         </div>
-                        <label class="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer pt-1">
-                            <input type="checkbox" id="order-deposit-confirm" required class="mt-0.5 rounded border-bart-border bg-bart-surface text-bart-orange focus:ring-bart-orange">
-                            <span>Ik bevestig dat ik de <strong>5% aanbetaling (€${formatEuro(split.deposit)})</strong> voldoe en het kunstwerk kom <strong>ophalen</strong> (geen verzending; resterende €${formatEuro(split.remaining)} bij ophalen).</span>
-                        </label>
                         <div class="border-t border-bart-border pt-3 space-y-1.5 text-sm">
                             <div class="flex justify-between text-gray-400"><span>Levering</span><span class="text-white font-medium">Ophalen (geen verzending)</span></div>
                             <div class="flex justify-between text-gray-300"><span>Totaalprijs</span><span class="font-semibold text-white">€${formatEuro(split.total)}</span></div>
-                            <div class="flex justify-between text-bart-orange font-bold"><span>Aanbetaling nu (5%)</span><span>€${formatEuro(split.deposit)}</span></div>
-                            <div class="flex justify-between text-gray-300"><span>Restbedrag bij ophalen (95%)</span><span class="font-semibold text-white">€${formatEuro(split.remaining)}</span></div>
+                            <div class="flex justify-between text-bart-orange font-bold"><span>Aanbetaling (Payconiq)</span><span>€${formatEuro(split.deposit)}</span></div>
+                            <div class="flex justify-between text-emerald-400 font-semibold"><span>Rest plaatselijk bij ophalen</span><span>€${formatEuro(split.remaining)}</span></div>
                         </div>
                         <button type="submit" id="submit-order-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-orange to-bart-red text-white font-bold hover:opacity-95 transition-opacity">
-                            Bestelling plaatsen &amp; reserveren (€${formatEuro(split.deposit)})
+                            Bestelling plaatsen
                         </button>
                     </form>
                 </div>
@@ -1220,7 +1208,6 @@
             e.preventDefault();
             const nameInput = document.getElementById('order-customer-name');
             const emailInput = document.getElementById('order-customer-email');
-            const confirmCheckbox = document.getElementById('order-deposit-confirm');
             const btn = document.getElementById('submit-order-btn');
 
             const customerName = (nameInput?.value || '').trim();
@@ -1230,24 +1217,11 @@
                 showToast('Vul zowel je naam als je e-mailadres in.', 'fa-triangle-exclamation');
                 return;
             }
-            if (!confirmCheckbox?.checked) {
-                showToast('Bevestig de 5% aanbetaling en het ophalen.', 'fa-triangle-exclamation');
-                return;
-            }
 
             const items = cart.map(id => artworks.find(a => String(a.id) === String(id))).filter(Boolean);
             if (items.length === 0) {
                 showToast('Geen beschikbare kunstwerken in winkelwagen.', 'fa-triangle-exclamation');
                 return;
-            }
-
-            for (const item of items) {
-                if (item.status !== 'Beschikbaar') {
-                    showToast(`"${item.title}" is niet meer beschikbaar.`, 'fa-triangle-exclamation');
-                    await loadArtworksFromSupabase();
-                    renderCart();
-                    return;
-                }
             }
 
             if (btn) btn.disabled = true;
@@ -1264,17 +1238,48 @@
                         total_price: split.total,
                         deposit_amount: split.deposit,
                         remaining_amount: split.remaining,
-                        deposit_paid: true,
+                        deposit_paid: false,
                         order_status: 'Gereserveerd',
                         is_read: false
                     }]);
                     if (orderErr) throw orderErr;
 
+                    const localArt = artworks.find(a => String(a.id) === String(item.id));
+                    if (localArt) {
+                        localArt.status = 'Gereserveerd';
+                    }
+
                     const { error: artErr } = await sbClient
                         .from('artworks')
                         .update({ status: 'Gereserveerd' })
                         .eq('id', item.id);
-                    if (artErr) throw artErr;
+
+                    if (artErr) {
+                        console.warn('Kon artworks.status in Supabase niet bijwerken:', artErr.message);
+                    }
+                }
+
+                cart = [];
+                localStorage.setItem('bart_cart_2026', JSON.stringify(cart));
+                updateCartBadge();
+                renderHome();
+                renderGallery();
+                if (isOwnerSignedIn()) {
+                    renderAdmin();
+                    await loadOrdersAdmin();
+                }
+                renderCart();
+                showToast('Bestelling geplaatst! Kunstwerk staat op Gereserveerd.', 'fa-check-circle');
+            }
+
+                    try {
+                        await sbClient
+                            .from('artworks')
+                            .update({ status: 'Gereserveerd' })
+                            .eq('id', item.id);
+                    } catch (artErr) {
+                        // Bestelling blijft geldig in orders
+                    }
                 }
 
                 cart = [];
@@ -1282,7 +1287,7 @@
                 updateCartBadge();
                 await loadArtworksFromSupabase();
                 renderCart();
-                showToast('Bestelling geplaatst! Kunstwerk staat op Gereserveerd (ophalen).', 'fa-check-circle');
+                showToast('Bestelling geplaatst! Kunstwerk staat op Gereserveerd.', 'fa-check-circle');
             } catch (err) {
                 showToast('Bestelling plaatsen mislukt. Controleer de orders-tabel en rechten.', 'fa-triangle-exclamation');
             } finally {
@@ -1335,6 +1340,9 @@
             listEl.innerHTML = adminOrders.map(order => {
                 const isUnread = !order.is_read;
                 const createdStr = order.created_at ? new Date(order.created_at).toLocaleString('nl-BE') : '';
+                const split = calculateDepositSplit(order.total_price);
+                const depVal = order.deposit_amount !== undefined && order.deposit_amount !== null ? order.deposit_amount : split.deposit;
+                const remVal = order.remaining_amount !== undefined && order.remaining_amount !== null ? order.remaining_amount : split.remaining;
                 return `
                     <div class="p-4 rounded-xl bg-bart-surface border ${isUnread ? 'border-bart-orange/60' : 'border-bart-border'} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="space-y-1">
@@ -1350,8 +1358,8 @@
                             </p>
                             <p class="text-xs text-gray-400">
                                 Totaal: <strong class="text-white">€${formatEuro(order.total_price)}</strong> •
-                                5% aanbetaling: <strong class="text-bart-orange">€${formatEuro(order.deposit_amount)}</strong> (${order.deposit_paid ? 'betaald/bevestigd' : 'openstaand'}) •
-                                Rest bij ophalen: <strong class="text-emerald-400">€${formatEuro(order.remaining_amount)}</strong>
+                                Aanbetaling: <strong class="text-bart-orange">€${formatEuro(depVal)}</strong> •
+                                Rest plaatselijk bij ophalen: <strong class="text-emerald-400">€${formatEuro(remVal)}</strong>
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
@@ -1486,13 +1494,15 @@
             document.getElementById('stat-reserved').textContent = artworks.filter(a => a.status === 'Gereserveerd').length;
             document.getElementById('stat-sold').textContent = artworks.filter(a => a.status === 'Verkocht').length;
 
-            document.getElementById('admin-artworks-table').innerHTML = artworks.map(art => `
+            document.getElementById('admin-artworks-table').innerHTML = artworks.map(art => {
+                const split = calculateDepositSplit(art.price);
+                return `
                 <tr class="hover:bg-bart-surface/50 transition-colors">
                     <td class="px-5 py-3.5 flex items-center gap-3">
                         <div class="w-10 h-12 rounded bg-bart-surface overflow-hidden flex-shrink-0 border border-bart-border">${getArtworkVisual(art)}</div>
                         <div>
                             <span class="font-bold text-white block">${escapeHtml(art.title)}</span>
-                            <span class="text-[11px] text-gray-400">5%: €${formatEuro(calculateDepositSplit(art.price).deposit)}</span>
+                            <span class="text-[11px] text-gray-400">Aanbetaling: €${formatEuro(split.deposit)} • Rest plaatselijk: €${formatEuro(split.remaining)}</span>
                         </div>
                     </td>
                     <td class="px-5 py-3.5 text-gray-400">${escapeHtml(art.category)}</td>
@@ -1524,7 +1534,8 @@
                         </button>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function openEditArtworkModal(id) {

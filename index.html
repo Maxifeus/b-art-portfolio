@@ -906,7 +906,7 @@
 
         function getBrandLogoHTML() {
     const src = (customLogoUrl && customLogoUrl.trim() !== '') ? customLogoUrl.trim() : DEFAULT_BART_LOGO_SRC;
-    return `<img src="${escapeHtml(src)}" alt="b-art logo" class="w-full h-full object-contain">`;
+    return `<img src="${escapeHtml(src)}" alt="b-art logo" onerror="this.style.outline='2px solid #ec4899'; this.alt='Logo niet gevonden: ' + this.src;" class="w-full h-full object-contain">`;
         }
 
         function renderBrandLogos() {

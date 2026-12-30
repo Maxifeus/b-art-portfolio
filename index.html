@@ -856,7 +856,9 @@
         let framePriceEuro = Number(localStorage.getItem('bart_frame_price_2026')) || 15;
         let featuredArtworkIds = JSON.parse(localStorage.getItem('bart_featured_3_2026') || '[]');
         let promos = JSON.parse(localStorage.getItem('bart_promos_2026') || '[]');
-        let discountCodes = JSON.parse(localStorage.getItem('bart_discount_codes_2026') || '[]');
+        let discountCodes = [];
+        let validatedDiscount = null;
+        try { localStorage.removeItem('bart_discount_codes_2026'); } catch (_) {}
         let appliedDiscountCode = localStorage.getItem('bart_applied_code_2026') || '';
         let socials = JSON.parse(localStorage.getItem('bart_socials_2026') || '[]');
         let socialStatsEnabled = false;
@@ -904,18 +906,8 @@
             return type === 'percent' ? `${formatEuro(num)}% korting` : `€${formatEuro(num)} korting`;
         }
 
-        function readLocalOrders() {
-            try {
-                const raw = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || '[]');
-                return Array.isArray(raw) ? raw : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function writeLocalOrders(list) {
-            localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(Array.isArray(list) ? list : []));
-        }
+        function readLocalOrders() { return []; }
+        function writeLocalOrders(list) { /* customer records belong in Supabase, not browser storage */ }
 
         function getBrandLogoHTML() {
     const src = (customLogoUrl && customLogoUrl.trim() !== '') ? customLogoUrl.trim() : DEFAULT_BART_LOGO_SRC;
@@ -1246,8 +1238,9 @@
 
         function findValidDiscountCode(codeStr) {
             const clean = String(codeStr || '').trim().toUpperCase();
-            if (!clean || !Array.isArray(discountCodes)) return null;
-            return discountCodes.find(d => d && d.active && String(d.code || '').trim().toUpperCase() === clean) || null;
+            if (!clean) return null;
+            if (isOwnerSignedIn()) return discountCodes.find(d => d && d.active && String(d.code || '').trim().toUpperCase() === clean) || null;
+            return validatedDiscount && String(validatedDiscount.code).trim().toUpperCase() === clean ? validatedDiscount : null;
         }
 
         function applyDiscountToAmount(amount, discountObj, category) {
@@ -1263,21 +1256,31 @@
             return Number(Math.max(0, base - val).toFixed(2));
         }
 
-        function applyDiscountCodeFromInput() {
+        async function applyDiscountCodeFromInput() {
             const inp = document.getElementById('cart-discount-code-input');
             const raw = (inp?.value || '').trim().toUpperCase();
             if (!raw) {
                 appliedDiscountCode = '';
+                validatedDiscount = null;
                 localStorage.setItem('bart_applied_code_2026', '');
                 renderCart();
                 showToast('Kortingscode verwijderd.', 'fa-circle-info');
                 return;
             }
-            const found = findValidDiscountCode(raw);
+            let found;
+            try {
+                const { data, error } = await sbClient.rpc('bart_validate_discount', { p_code: raw });
+                if (error) throw error;
+                found = data;
+            } catch (error) {
+                console.error('Kortingscodecontrole mislukt:', error);
+                return showToast('De kortingscode kon niet worden gecontroleerd. Probeer opnieuw.', 'fa-triangle-exclamation');
+            }
             if (!found) {
                 showToast('Ongeldige of inactieve kortingscode.', 'fa-triangle-exclamation');
                 return;
             }
+            validatedDiscount = found;
             appliedDiscountCode = found.code;
             localStorage.setItem('bart_applied_code_2026', appliedDiscountCode);
             renderCart();
@@ -1285,7 +1288,6 @@
         }
 
         async function saveDiscountCodesSetting() {
-            localStorage.setItem('bart_discount_codes_2026', JSON.stringify(discountCodes));
             return await upsertStudioSetting(DISCOUNT_CODES_SETTING_KEY, JSON.stringify(discountCodes));
         }
 
@@ -1320,6 +1322,7 @@
             discountCodes = discountCodes.filter(d => String(d.id) !== String(codeId));
             if (target && String(appliedDiscountCode).toUpperCase() === String(target.code).toUpperCase()) {
                 appliedDiscountCode = '';
+                validatedDiscount = null;
                 localStorage.setItem('bart_applied_code_2026', '');
             }
             const ok = await saveDiscountCodesSetting();
@@ -1459,16 +1462,21 @@
                 }
             } catch (e) {}
 
-            try {
-                const { data: codeRow } = await sbClient.from('studio_settings').select('value').eq('key', DISCOUNT_CODES_SETTING_KEY).maybeSingle();
-                if (codeRow && codeRow.value) {
-                    const parsedCodes = JSON.parse(codeRow.value);
-                    if (Array.isArray(parsedCodes)) {
-                        discountCodes = parsedCodes;
-                        localStorage.setItem('bart_discount_codes_2026', JSON.stringify(discountCodes));
+            discountCodes = [];
+            if (isOwnerSignedIn()) {
+                try {
+                    const { data: codeRow } = await sbClient.from('studio_settings').select('value').eq('key', DISCOUNT_CODES_SETTING_KEY).maybeSingle();
+                    if (codeRow?.value) {
+                        const parsed = JSON.parse(codeRow.value);
+                        if (Array.isArray(parsed)) discountCodes = parsed;
                     }
-                }
-            } catch (e) {}
+                } catch (error) { console.warn('Kortingscodes laden mislukt:', error); }
+            } else if (appliedDiscountCode) {
+                try {
+                    const { data, error } = await sbClient.rpc('bart_validate_discount', { p_code: appliedDiscountCode });
+                    if (!error) validatedDiscount = data || null;
+                } catch (_) { validatedDiscount = null; }
+            }
 
             try {
                 const { data: socialRow } = await sbClient.from('studio_settings').select('value').eq('key', SOCIALS_SETTING_KEY).maybeSingle();
@@ -2476,11 +2484,11 @@
 
                         <div>
                             <label for="order-customer-name" class="block text-xs font-semibold text-gray-300 mb-1.5">Naam *</label>
-                            <input type="text" id="order-customer-name" required placeholder="Jouw volledige naam" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
+                            <input type="text" id="order-customer-name" required maxlength="120" placeholder="Jouw volledige naam" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
                         </div>
                         <div>
                             <label for="order-customer-email" class="block text-xs font-semibold text-gray-300 mb-1.5">E-mailadres *</label>
-                            <input type="email" id="order-customer-email" required placeholder="naam@voorbeeld.nl" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
+                            <input type="email" id="order-customer-email" required maxlength="254" placeholder="naam@voorbeeld.nl" class="w-full px-3.5 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white focus:outline-none focus:border-bart-turquoise">
                         </div>
 
                         <label class="flex items-start gap-2.5 p-3.5 rounded-xl bg-bart-surface border border-bart-border cursor-pointer">
@@ -2494,7 +2502,7 @@
                         <div id="delivery-on-request-hint" class="hidden p-3.5 rounded-xl bg-bart-magenta/10 border border-bart-magenta/40 text-xs text-gray-200 space-y-2">
                             <p class="font-bold text-bart-turquoise">Verzending bespreken</p>
                             <p>Vermeld eventueel je woonplaats of wensen. Verzending is pas definitief na onderling akkoord.</p>
-                            <input type="text" id="order-shipping-note" placeholder="${escapeHtml(SHIPPING_TBD_PLACEHOLDER)}" class="w-full px-3 py-2 rounded-lg bg-bart-surface border border-bart-border text-xs text-white placeholder-gray-500 focus:outline-none focus:border-bart-turquoise">
+                            <input type="text" id="order-shipping-note" maxlength="500" placeholder="${escapeHtml(SHIPPING_TBD_PLACEHOLDER)}" class="w-full px-3 py-2 rounded-lg bg-bart-surface border border-bart-border text-xs text-white placeholder-gray-500 focus:outline-none focus:border-bart-turquoise">
                         </div>
 
                         <div class="border-t border-bart-border pt-3 space-y-1.5 text-sm">
@@ -2511,127 +2519,56 @@
             `;
         }
 
-        async function insertOrderRecords(payloads) {
-            // Visitors can INSERT orders but must not SELECT customer records.
-            const { error } = await sbClient.from('orders').insert(payloads);
-            supabaseOrdersAvailable = !error;
-            if (error) {
-                console.error('Bestelling opslaan mislukt:', error);
-                throw error;
-            }
-        }
-
+        let checkoutPending = false;
         async function submitPickupOrder(e) {
             e.preventDefault();
-            const nameInput = document.getElementById('order-customer-name');
-            const emailInput = document.getElementById('order-customer-email');
-            const deliveryReqInput = document.getElementById('order-delivery-on-request');
-            const shippingNoteInput = document.getElementById('order-shipping-note');
+            if (checkoutPending) return;
             const btn = document.getElementById('submit-order-btn');
-
-            const customerName = (nameInput?.value || '').trim();
-            const customerEmail = (emailInput?.value || '').trim();
-            const deliveryOnRequest = Boolean(deliveryReqInput?.checked);
-            const customShippingText = (shippingNoteInput?.value || '').trim();
-            const activeCodeObj = findValidDiscountCode(appliedDiscountCode);
-
-            if (!customerName || !customerEmail) {
-                showToast('Vul zowel je naam als je e-mailadres in.', 'fa-triangle-exclamation');
-                return;
+            const customerName = (document.getElementById('order-customer-name')?.value || '').trim();
+            const customerEmail = (document.getElementById('order-customer-email')?.value || '').trim();
+            const delivery = Boolean(document.getElementById('order-delivery-on-request')?.checked);
+            const shipping = (document.getElementById('order-shipping-note')?.value || '').trim();
+            if (customerName.length < 2 || customerName.length > 120 || customerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) || shipping.length > 500) {
+                return showToast('Controleer je naam, e-mail en eventuele verzendopmerking.', 'fa-triangle-exclamation');
             }
-
-            const entries = cart
-                .map(c => {
-                    const art = artworks.find(a => String(a.id) === String(c.id));
-                    if (!art) return null;
-                    const frameState = getEffectiveFrameState(art, Boolean(c.hasFrame));
-                    return { art, frameState };
-                })
-                .filter(Boolean);
-
-            if (entries.length === 0) {
-                showToast('Geen beschikbare kunstwerken in aanvraag.', 'fa-triangle-exclamation');
-                return;
+            const entries = cart.map(c => artworks.find(a => String(a.id) === String(c.id)));
+            if (!entries.length || entries.length > 5 || entries.some(a => !a || a.status !== 'Beschikbaar')) {
+                return showToast('Selecteer 1 tot 5 beschikbare kunstwerken.', 'fa-triangle-exclamation');
             }
-
+            const code = findValidDiscountCode(appliedDiscountCode);
+            if (appliedDiscountCode && !code) return showToast('Controleer je kortingscode opnieuw.', 'fa-triangle-exclamation');
+            const expected = Object.fromEntries(entries.map(art => [String(art.id), applyDiscountToAmount(getArtworkEffectivePrice(art, true), code, art.category)]));
+            checkoutPending = true;
             if (btn) btn.disabled = true;
-
             try {
-                const placedOrdersNow = [];
-
-                for (const { art, frameState } of entries) {
-                    const afterPromo = getArtworkEffectivePrice(art, frameState.hasFrame);
-                    const finalPrice = applyDiscountToAmount(afterPromo, activeCodeObj, art.category);
-                    const deliveryNote = deliveryOnRequest
-                        ? (customShippingText || SHIPPING_TBD_PLACEHOLDER)
-                        : 'Afhalen op afspraak in Waasmunster — betaling bij afhaling';
-                    const titleWithFrame = frameState.hasFrame ? `${art.title} (+ kader)` : art.title;
-
-                    const orderPayload = {
-                        artwork_id: art.id,
-                        artwork_title: titleWithFrame,
-                        customer_name: customerName,
-                        customer_email: customerEmail,
-                        pickup_only: !deliveryOnRequest,
-                        delivery_on_request: deliveryOnRequest,
-                        delivery_note: deliveryNote,
-                        shipping_details: deliveryOnRequest ? (customShippingText || SHIPPING_TBD_PLACEHOLDER) : '',
-                        discount_code: activeCodeObj ? activeCodeObj.code : '',
-                        total_price: finalPrice,
-                        deposit_amount: 0,
-                        remaining_amount: finalPrice,
-                        deposit_paid: false,
-                        order_status: deliveryOnRequest ? 'Aanvraag & Ophalen (Levering op aanvraag)' : 'Aanvraag & Ophalen',
-                        is_read: false
-                    };
-
-                    placedOrdersNow.push(orderPayload);
-                }
-
-                // Save the entire cart in one request. A failed insert must not reserve artwork
-                // or display a successful order, and must leave the cart intact.
-                await insertOrderRecords(placedOrdersNow);
-
-                // Only reserve artwork after Supabase has accepted all order records.
-                let reservationFailed = false;
-                for (const { art } of entries) {
-                    try {
-                        const { error } = await sbClient.from('artworks')
-                            .update({ status: 'Gereserveerd' }).eq('id', art.id);
-                        if (error) throw error;
-                        const localArt = artworks.find(a => String(a.id) === String(art.id));
-                        if (localArt) localArt.status = 'Gereserveerd';
-                    } catch (error) {
-                        reservationFailed = true;
-                        console.error('Bestelling opgeslagen, reservering niet gelukt:', error);
-                    }
-                }
-                lastSubmittedOrders = placedOrdersNow;
+                const { data, error } = await sbClient.rpc('bart_place_order', {
+                    p_artwork_ids: entries.map(a => String(a.id)),
+                    p_customer_name: customerName,
+                    p_customer_email: customerEmail,
+                    p_delivery_on_request: delivery,
+                    p_shipping_details: shipping,
+                    p_discount_code: code?.code || '',
+                    p_expected_prices: expected
+                });
+                if (error) throw error;
+                if (!Array.isArray(data) || data.length !== entries.length) throw new Error('Onverwacht antwoord. Neem contact op met b-art voor je opnieuw bestelt.');
+                // No customer records or price/status values are written directly by the client.
+                lastSubmittedOrders = data.map(row => ({ ...row, customer_name: customerName, customer_email: customerEmail }));
+                for (const art of entries) art.status = 'Gereserveerd';
                 cart = [];
                 saveCartStorage();
                 updateCartBadge();
                 renderHome();
                 renderGallery();
-                if (isOwnerSignedIn()) {
-                    renderAdmin();
-                    await loadOrdersAdmin(false);
-                }
                 renderCart();
-
-                if (reservationFailed) {
-                    showToast('Aanvraag geregistreerd. De reservering wordt nog door de beheerder gecontroleerd.', 'fa-triangle-exclamation');
-                } else {
-                    showToast(
-                        deliveryOnRequest
-                            ? `Aanvraag geplaatst! Verzending bespreken we via e-mail. Controleer ook je spammap.`
-                            : `Aanvraag geplaatst! Controleer je inbox en spammap op onze bevestiging.`,
-                        'fa-circle-check'
-                    );
-                }
+                showToast('Aanvraag geplaatst! Controleer je inbox en spammap op onze bevestiging.', 'fa-circle-check');
+                if (isOwnerSignedIn()) await loadOrdersAdmin(false);
             } catch (err) {
                 console.error('Aanvraag verwerken mislukt:', err);
-                showToast('De aanvraag kon niet worden verwerkt. Controleer de winkelwagen en probeer opnieuw indien nodig.', 'fa-triangle-exclamation');
+                const message = err?.code === 'P0001' ? err.message : 'De aanvraag kon niet worden bevestigd. Neem bij twijfel contact op voordat je opnieuw bestelt.';
+                showToast(message, 'fa-triangle-exclamation');
             } finally {
+                checkoutPending = false;
                 if (btn) btn.disabled = false;
             }
         }
@@ -2868,7 +2805,7 @@
             }
 
             if (fromRefreshButton && dbErr) {
-                showToast('Supabase orders niet bereikbaar, lokale aanvragen getoond: ' + dbErr, 'fa-triangle-exclamation');
+                showToast('Supabase orders niet bereikbaar: ' + dbErr, 'fa-triangle-exclamation');
             }
 
             const dbById = new Map(dbOrders.map(o => [String(o.id), o]));
@@ -2993,6 +2930,8 @@
                     .eq('id', orderId);
                 if (error) {
                     console.warn('Orderstatus in Supabase niet aangepast:', error.message);
+                    showToast('Orderstatus niet opgeslagen.', 'fa-triangle-exclamation');
+                    return;
                 }
             }
 
@@ -3030,6 +2969,8 @@
                 const { error } = await sbClient.from('orders').delete().eq('id', orderId);
                 if (error) {
                     console.warn('Order in Supabase niet verwijderd:', error.message);
+                    showToast('Bestelling niet verwijderd.', 'fa-triangle-exclamation');
+                    return;
                 }
             }
             await loadOrdersAdmin(false);
@@ -3066,6 +3007,7 @@
                 return;
             }
 
+            await loadStudioExtraSettings();
             updateAdminVisibility();
             showToast('Ingelogd.', 'fa-lock-open');
         }
@@ -3073,6 +3015,15 @@
         async function logoutAdmin() {
             await sbClient.auth.signOut();
             currentUser = null;
+            adminOrders = [];
+            discountCodes = [];
+            validatedDiscount = null;
+            lastSubmittedOrders = [];
+            for (const id of ['admin-orders-list','admin-discount-codes-list','order-detail-modal-content']) {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            }
+            closeOrderDetailModal();
             const emailInp = document.getElementById('admin-email');
             const passInp = document.getElementById('admin-password');
             if (emailInp) emailInp.value = '';
@@ -3405,6 +3356,5 @@
     </script>
 </body>
 </html>
-
 
 

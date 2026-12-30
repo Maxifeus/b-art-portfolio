@@ -2618,7 +2618,7 @@
             checkoutPending = true;
             if (btn) btn.disabled = true;
             try {
-                const response = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/bart-secure-checkout', {
+                const response = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/bright-function', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLISHABLE_KEY },
                     body: JSON.stringify({ turnstile_token: token, order: {

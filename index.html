@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="nl" class="dark scroll-smooth">
 <head>
@@ -684,17 +685,30 @@
                                 <div class="flex flex-wrap items-center justify-between gap-3">
                                     <div>
                                         <h3 class="font-display font-bold text-lg text-white">Statistieken</h3>
-                                        <p class="text-xs text-gray-400 mt-1">Toon bezoeken en volgers op de voorpagina. Volgersaantallen vul je zelf per kanaal in.</p>
+                                        <p class="text-xs text-gray-400 mt-1">Toon websitebezoeken, Instagram-volgers en het meest bekeken kunstwerk op de voorpagina.</p>
                                     </div>
                                     <label class="inline-flex items-center gap-2 text-sm text-gray-200 cursor-pointer">
                                         <input id="admin-social-stats-enabled" type="checkbox" class="accent-bart-turquoise" onchange="saveStatsVisibility(this.checked)"> Tonen op website
                                     </label>
                                 </div>
                                 <div class="flex items-center justify-between gap-3">
-                                    <p class="text-sm text-gray-300">Bezoeken sinds activering: <strong id="admin-visit-count" class="text-white">Niet beschikbaar</strong></p>
+                                    <p class="text-sm text-gray-300">Websitebezoeken: <strong id="admin-visit-count" class="text-white">Niet beschikbaar</strong></p>
                                     <button type="button" onclick="refreshVisitCount(false)" class="px-3 py-2 rounded-lg bg-bart-surface border border-bart-border text-xs text-gray-200">Vernieuwen</button>
                                 </div>
-                                <p id="admin-stats-help" class="text-xs text-gray-500">Teller: bezoeken per browsersessie, geen unieke personen.</p>
+                                <div class="p-3 rounded-xl bg-bart-surface border border-bart-border">
+                                    <label for="admin-instagram-followers" class="block text-xs font-bold text-gray-300 mb-2">Instagram-volgers · @bart.galery</label>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input id="admin-instagram-followers" type="number" min="0" step="1" placeholder="Onbekend" class="flex-grow min-w-0 px-3 py-2 rounded-lg bg-bart-card border border-bart-border text-white text-sm">
+                                        <button type="button" onclick="saveInstagramFollowers()" class="px-3 py-2 rounded-lg bg-bart-turquoise text-bart-bg font-bold text-xs">Opslaan</button>
+                                        <a href="https://www.instagram.com/bart.galery/" target="_blank" rel="noopener noreferrer" class="text-xs text-bart-turquoise underline">Instagram openen</a>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2">Vul het actuele volgersaantal in. Automatische synchronisatie vereist een officiële Instagram API-koppeling.</p>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <div><p class="text-xs text-gray-400">Meest bekeken kunstwerk</p><p id="admin-top-artwork" class="text-sm text-white font-bold">Nog geen weergaven</p></div>
+                                    <button type="button" onclick="refreshTopArtwork()" class="px-3 py-2 rounded-lg bg-bart-surface border border-bart-border text-xs text-gray-200">Vernieuwen</button>
+                                </div>
+                                <p id="admin-stats-help" class="text-xs text-gray-500">Eén weergave per kunstwerk per browsersessie. Beheerbezoeken tellen niet mee.</p>
                             </div>
                         </div>
                     </div>
@@ -826,6 +840,9 @@
         const SOCIALS_SETTING_KEY = "socials_list";
         const SOCIAL_STATS_KEY = "social_stats_enabled";
         const SERIES_CATALOG_KEY = "series_catalog_v1";
+        const SERIES_STATE_KEY = "series_state_v2";
+        const INSTAGRAM_FOLLOWERS_KEY = "instagram_followers_count";
+        const INSTAGRAM_PROFILE_URL = "https://www.instagram.com/bart.galery/";
         const LOGO_URL_SETTING_KEY = "logo_image_url";
         const LOCAL_ORDERS_KEY = "bart_orders_2026";
         const SHIPPING_TBD_PLACEHOLDER = "Verzending en betaling in overleg";
@@ -844,9 +861,15 @@
         let socials = JSON.parse(localStorage.getItem('bart_socials_2026') || '[]');
         let socialStatsEnabled = false;
         let seriesCatalog = ["Amour", "Knight", "Astronaut"];
+        let seriesAssignments = {};
+        let instagramFollowers = null;
+        let mostViewedArtwork = null;
         let visitCount = null;
-        let statsError = false;
         let visitInFlight = false;
+        let visitStatsError = false;
+        let statsError = false;
+        let topRefreshInFlight = false;
+        let pendingArtworkViews = new Set();
         let customLogoUrl = localStorage.getItem('bart_logo_url_2026') || '';
         let supabaseOrdersAvailable = null;
 
@@ -933,29 +956,44 @@
         function renderSocialStats() {
             const section = document.getElementById('public-social-stats');
             const checkbox = document.getElementById('admin-social-stats-enabled');
-            const countEl = document.getElementById('admin-visit-count');
+            const followersInput = document.getElementById('admin-instagram-followers');
+            const topEl = document.getElementById('admin-top-artwork');
+            const visitsEl = document.getElementById('admin-visit-count');
+            if (visitsEl) visitsEl.textContent = visitCount === null ? 'Niet beschikbaar' : formatStatNumber(visitCount);
             const help = document.getElementById('admin-stats-help');
             if (checkbox) checkbox.checked = socialStatsEnabled;
-            if (countEl) countEl.textContent = visitCount === null ? 'Niet beschikbaar' : formatStatNumber(visitCount);
-            if (help) help.textContent = statsError ? 'Bezoekenteller niet bereikbaar. Controleer de SQL-installatie.' : 'Teller: bezoeken per browsersessie, geen unieke personen.';
+            if (followersInput && document.activeElement !== followersInput) followersInput.value = instagramFollowers ?? '';
+            if (topEl) topEl.textContent = mostViewedArtwork ? mostViewedArtwork.title + ' · ' + formatStatNumber(mostViewedArtwork.views) + ' weergaven' : (statsError ? 'Niet beschikbaar' : 'Nog geen weergaven');
+            if (help) help.textContent = (statsError || visitStatsError) ? 'Een teller is niet bereikbaar. Controleer de SQL-installatie.' : 'Eén weergave per kunstwerk per browsersessie. Beheerbezoeken tellen niet mee.';
             if (!section) return;
-            const metrics = [];
-            if (visitCount !== null) metrics.push({ label: 'Websitebezoeken', value: visitCount, icon: 'fa-solid fa-eye' });
-            for (const social of socials) {
-                const count = followerNumber(social.followers);
-                if (count !== null) metrics.push({ label: social.platform + ' · ' + (social.label || '') + ' volgers', value: count, icon: getSocialIconClass(social.platform) });
-            }
-            section.classList.toggle('hidden', !socialStatsEnabled || !metrics.length);
-            section.innerHTML = socialStatsEnabled && metrics.length ? `
+            section.classList.toggle('hidden', !socialStatsEnabled);
+            if (!socialStatsEnabled) { section.innerHTML = ''; return; }
+            section.innerHTML = `
                 <h2 class="font-display font-bold text-2xl text-white mb-4">b-art in cijfers</h2>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                    ${metrics.map(m => `<div class="rounded-xl border border-bart-border bg-bart-surface p-4">
-                        <i class="${m.icon} text-bart-turquoise"></i>
-                        <p class="font-display text-2xl font-bold text-white mt-2">${formatStatNumber(m.value)}</p>
-                        <p class="text-xs text-gray-400 mt-1">${escapeHtml(m.label)}</p>
-                    </div>`).join('')}
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <div class="rounded-xl border border-bart-border bg-bart-surface p-4">
+                        <i class="fa-solid fa-chart-simple text-bart-turquoise"></i>
+                        <p class="font-display text-2xl font-bold text-white mt-2">${visitCount === null ? '—' : formatStatNumber(visitCount)}</p>
+                        <p class="text-xs text-gray-400 mt-1">Websitebezoeken</p>
+                    </div>
+                    <a href="${INSTAGRAM_PROFILE_URL}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-bart-border bg-bart-surface p-4 hover:border-bart-magenta transition-colors">
+                        <i class="fa-brands fa-instagram text-bart-magenta"></i>
+                        <p class="font-display text-2xl font-bold text-white mt-2">${instagramFollowers === null ? '—' : formatStatNumber(instagramFollowers)}</p>
+                        <p class="text-xs text-gray-400 mt-1">Instagram-volgers · @bart.galery</p>
+                    </a>
+                    <div class="rounded-xl border border-bart-border bg-bart-surface p-4">
+                        <i class="fa-solid fa-eye text-bart-turquoise"></i>
+                        <p class="font-display text-lg font-bold text-white mt-2">${mostViewedArtwork ? escapeHtml(mostViewedArtwork.title) : (statsError ? 'Niet beschikbaar' : 'Nog geen weergaven')}</p>
+                        <p class="text-xs text-gray-400 mt-1">Meest bekeken kunstwerk${mostViewedArtwork ? ' · ' + formatStatNumber(mostViewedArtwork.views) + ' weergaven' : ''}</p>
+                        ${mostViewedArtwork ? '<button type="button" onclick="openMostViewedArtwork()" class="text-xs text-bart-turquoise font-semibold mt-3 underline">Bekijk het kunstwerk</button>' : ''}
+                    </div>
                 </div>
-                <p class="text-xs text-gray-500 mt-3">Websitebezoeken zijn sessies sinds activering; volgersaantallen worden handmatig bijgewerkt.</p>` : '';
+                <p class="text-xs text-gray-500 mt-3">Instagram-volgers worden handmatig bijgewerkt. Bezoeken en kunstwerkweergaven worden per browsersessie geteld.</p>
+            `;
+        }
+
+        function openMostViewedArtwork() {
+            if (mostViewedArtwork) openArtworkModal(mostViewedArtwork.artwork_id);
         }
 
         async function refreshVisitCount(recordVisit = false) {
@@ -969,10 +1007,10 @@
                 const { data, error } = await sbClient.rpc(shouldRecord ? 'bart_record_visit' : 'bart_get_visit_count');
                 if (error || data === null || data === undefined || !Number.isFinite(Number(data))) throw error || new Error('Geen tellerwaarde');
                 visitCount = Number(data);
-                statsError = false;
+                visitStatsError = false;
                 if (shouldRecord) { try { sessionStorage.setItem('bart_visit_counted', '1'); } catch (_) {} }
             } catch (error) {
-                statsError = true;
+                visitStatsError = true;
                 console.warn('Bezoekenteller niet bereikbaar:', error);
             } finally {
                 visitInFlight = false;
@@ -980,33 +1018,65 @@
             }
         }
 
+        async function refreshTopArtwork() {
+            if (topRefreshInFlight) return;
+            if (!socialStatsEnabled && !isOwnerSignedIn()) return;
+            topRefreshInFlight = true;
+            try {
+                const { data, error } = await sbClient.rpc('bart_get_top_artwork');
+                if (error) throw error;
+                mostViewedArtwork = data && data.artwork_id != null && Number(data.views) > 0
+                    ? { artwork_id: String(data.artwork_id), title: String(data.title || 'Kunstwerk'), views: Number(data.views) } : null;
+                statsError = false;
+            } catch (error) {
+                mostViewedArtwork = null;
+                statsError = true;
+                console.warn('Kunstwerkstatistieken laden mislukt:', error);
+            } finally {
+                topRefreshInFlight = false;
+                renderSocialStats();
+            }
+        }
+
+        async function recordArtworkView(id) {
+            if (isOwnerSignedIn()) return;
+            const key = 'bart_art_seen_' + String(id);
+            if (pendingArtworkViews.has(key)) return;
+            try { if (sessionStorage.getItem(key) === '1') return; } catch (_) {}
+            pendingArtworkViews.add(key);
+            try {
+                const { data, error } = await sbClient.rpc('bart_record_artwork_view', { p_artwork_id: String(id) });
+                if (error) throw error;
+                if (data === true) {
+                    try { sessionStorage.setItem(key, '1'); } catch (_) {}
+                    await refreshTopArtwork();
+                }
+            } catch (error) {
+                statsError = true;
+                console.warn('Kunstwerkweergave niet opgeslagen:', error);
+            } finally { pendingArtworkViews.delete(key); }
+        }
+
         async function saveStatsVisibility(enabled) {
             if (!isOwnerSignedIn()) return;
-            const ok = await upsertStudioSetting(SOCIAL_STATS_KEY, enabled ? 'true' : 'false');
-            if (ok) {
+            if (await upsertStudioSetting(SOCIAL_STATS_KEY, enabled ? 'true' : 'false')) {
                 socialStatsEnabled = enabled;
                 renderSocialStats();
-                if (enabled) await refreshVisitCount(false);
+                if (enabled) { await refreshVisitCount(false); await refreshTopArtwork(); }
                 showToast(enabled ? 'Statistieken zichtbaar voor bezoekers.' : 'Statistieken verborgen.', 'fa-chart-simple');
             } else renderSocialStats();
         }
 
-        async function saveFollowerCount(id, rawValue) {
+        async function saveInstagramFollowers() {
             if (!isOwnerSignedIn()) return;
-            const value = rawValue.trim() === '' ? null : followerNumber(rawValue);
-            if (rawValue.trim() !== '' && value === null) {
-                showToast('Vul een geldig geheel aantal volgers in.', 'fa-triangle-exclamation');
-                renderSocialsAdmin();
-                return;
+            const rawValue = document.getElementById('admin-instagram-followers').value.trim();
+            const value = followerNumber(rawValue);
+            if (rawValue !== '' && value === null) return showToast('Vul een geldig geheel aantal volgers in.', 'fa-triangle-exclamation');
+            if (await upsertStudioSetting(INSTAGRAM_FOLLOWERS_KEY, value === null ? '' : String(value))) {
+                instagramFollowers = value;
+                renderSocialStats();
+                showToast('Instagram-volgers bijgewerkt.', 'fa-check');
             }
-            const next = socials.map(s => String(s.id) === String(id) ? { ...s, followers: value } : s);
-            if (await upsertStudioSetting(SOCIALS_SETTING_KEY, JSON.stringify(next))) {
-                socials = next;
-                localStorage.setItem('bart_socials_2026', JSON.stringify(socials));
-                renderSocialsPublic();
-                showToast('Volgersaantal bijgewerkt.', 'fa-chart-simple');
-            }
-            renderSocialsAdmin();
         }
 
         function renderSocialsPublic() {
@@ -1014,13 +1084,11 @@
             const footerEl = document.getElementById('footer-social-links');
             const contactEl = document.getElementById('contact-social-links');
 
-            if (!socials || socials.length === 0) {
-                if (footerEl) footerEl.innerHTML = '';
-                if (contactEl) contactEl.innerHTML = '';
-                return;
+            const channels = [...socials];
+            if (!channels.some(s => String(s.url || '').toLowerCase().includes('instagram.com/bart.galery'))) {
+                channels.push({ platform: 'Instagram', label: '@bart.galery', url: INSTAGRAM_PROFILE_URL });
             }
-
-            const linksHtml = socials.map(s => `
+            const linksHtml = channels.map(s => `
                 <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-bart-card border border-bart-border text-xs font-semibold text-gray-200 hover:text-bart-turquoise hover:border-bart-turquoise/60 transition-all">
                     <i class="${getSocialIconClass(s.platform)} text-bart-magenta"></i>
                     <span>${escapeHtml(s.label || s.platform)}</span>
@@ -1053,10 +1121,6 @@
                         <span class="text-xs text-bart-magenta font-semibold">${escapeHtml(s.label)}</span>
                         <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-gray-400 underline truncate max-w-[240px]">${escapeHtml(s.url)}</a>
                     </div>
-                    <label class="flex items-center gap-2 text-xs text-gray-300">
-                        Volgers
-                        <input type="number" min="0" step="1" value="${followerNumber(s.followers) ?? ''}" placeholder="Onbekend" aria-label="Volgers ${escapeHtml(s.platform)}" onchange="saveFollowerCount('${s.id}', this.value)" class="w-32 px-2 py-1.5 rounded-lg bg-bart-card border border-bart-border text-white">
-                    </label>
                     <button type="button" onclick="deleteSocialAdmin('${s.id}')" class="px-3 py-1.5 rounded-lg bg-bart-card border border-bart-border text-xs text-gray-400 hover:text-bart-red" title="Verwijderen">
                         <i class="fa-solid fa-trash"></i>
                     </button>
@@ -1069,6 +1133,7 @@
                 .from('studio_settings')
                 .upsert([{ key, value: String(value), updated_at: new Date().toISOString() }], { onConflict: 'key' });
             if (error) {
+                console.error('Instelling opslaan mislukt:', key, error);
                 showToast(`Fout bij opslaan (${key}): ${error.message}`, 'fa-triangle-exclamation');
                 return false;
             }
@@ -1433,7 +1498,15 @@
                     }
                 }
             } catch (_) {}
-            for (const art of artworks) art.category = seriesCatalog.includes(art.seriesName) ? art.seriesName : 'Overig';
+            try {
+                const { data: seriesRow, error: stateError } = await sbClient.from('studio_settings').select('value').eq('key', SERIES_STATE_KEY).maybeSingle();
+                if (!stateError && seriesRow?.value) {
+                    const state = JSON.parse(seriesRow.value);
+                    if (Array.isArray(state.catalog)) seriesCatalog = state.catalog.filter(x => typeof x === 'string' && x.length && !['alle','overig'].includes(x.toLowerCase()));
+                    seriesAssignments = Object.fromEntries(Object.entries(state.assignments || {}).filter(([,v]) => typeof v === 'string'));
+                }
+            } catch (error) { console.warn('Serie-instellingen laden mislukt:', error); }
+            applySeriesAssignments();
             updateSeriesTexts();
             updateSeriesSelects();
 
@@ -1442,9 +1515,15 @@
                 if (!error) socialStatsEnabled = statsRow?.value === 'true';
             } catch (_) {}
 
+            try {
+                const { data: instagramRow, error } = await sbClient.from('studio_settings').select('value').eq('key', INSTAGRAM_FOLLOWERS_KEY).maybeSingle();
+                if (!error) {
+                    instagramFollowers = instagramRow ? followerNumber(instagramRow.value) : followerNumber(socials.find(s => String(s.url || '').toLowerCase().includes('instagram.com/bart.galery'))?.followers);
+                }
+            } catch (_) {}
             renderBrandLogos();
             renderSocialsPublic();
-            if (socialStatsEnabled || isOwnerSignedIn()) await refreshVisitCount(true);
+            if (socialStatsEnabled || isOwnerSignedIn()) { await refreshVisitCount(true); await refreshTopArtwork(); }
         }
 
         async function updateFeaturedSlot(slotIndex, artworkId) {
@@ -1656,9 +1735,21 @@
             return 'astro1';
         }
 
+        function assignedSeries(id, fallback) {
+            const key = String(id);
+            return Object.hasOwn(seriesAssignments, key) ? seriesAssignments[key] : String(fallback || 'Overig');
+        }
+
         function resolveArtworkSeries(row) {
-            const name = String(row.series_name ?? inferCategory(row.title));
+            const name = assignedSeries(row.id, row.series_name ?? inferCategory(row.title));
             return seriesCatalog.includes(name) ? name : 'Overig';
+        }
+
+        function applySeriesAssignments() {
+            for (const art of artworks) {
+                art.seriesName = assignedSeries(art.id, art.baseSeriesName);
+                art.category = seriesCatalog.includes(art.seriesName) ? art.seriesName : 'Overig';
+            }
         }
 
         function updateSeriesTexts() {
@@ -1707,16 +1798,26 @@
             return name;
         }
 
-        async function saveSeriesCatalog(next) {
-            if (!await upsertStudioSetting(SERIES_CATALOG_KEY, JSON.stringify(next))) return false;
+        async function saveSeriesCatalog(next, assignments = seriesAssignments, render = true) {
+            if (!await upsertStudioSetting(SERIES_STATE_KEY, JSON.stringify({ catalog: next, assignments }))) return false;
             seriesCatalog = next;
-            for (const art of artworks) art.category = seriesCatalog.includes(art.seriesName) ? art.seriesName : 'Overig';
+            seriesAssignments = assignments;
+            applySeriesAssignments();
             updateSeriesTexts();
-            renderSeriesAdmin();
-            renderHome();
-            renderGallery();
-            if (isOwnerSignedIn()) renderAdmin();
+            updateSeriesSelects();
+            if (render) {
+                renderSeriesAdmin();
+                renderHome();
+                renderGallery();
+                if (isOwnerSignedIn()) renderAdmin();
+            }
             return true;
+        }
+
+        async function saveArtworkSeries(id, name) {
+            if (!isOwnerSignedIn()) return false;
+            const valid = seriesCatalog.includes(name) ? name : 'Overig';
+            return saveSeriesCatalog(seriesCatalog, { ...seriesAssignments, [String(id)]: valid }, false);
         }
 
         async function addSeriesAdmin(e) {
@@ -1740,14 +1841,10 @@
             if (promos.some(p => p.category === previous) || discountCodes.some(c => c.category === previous)) {
                 return showToast('Verwijder eerst de aan deze serie gekoppelde promoties en kortingscodes.', 'fa-triangle-exclamation');
             }
-            const { error } = await sbClient.from('artworks').update({ series_name: name }).eq('series_name', previous);
-            if (error) return showToast('Serie niet gewijzigd: ' + error.message, 'fa-triangle-exclamation');
-            if (await saveSeriesCatalog(seriesCatalog.map(t => t === previous ? name : t))) {
-                await loadArtworksFromSupabase();
+            const assignments = { ...seriesAssignments };
+            for (const art of artworks) if (art.seriesName === previous) assignments[String(art.id)] = name;
+            if (await saveSeriesCatalog(seriesCatalog.map(t => t === previous ? name : t), assignments)) {
                 showToast('Serie gewijzigd.', 'fa-check');
-            } else {
-                await sbClient.from('artworks').update({ series_name: previous }).eq('series_name', name);
-                await loadArtworksFromSupabase();
             }
         }
 
@@ -1759,15 +1856,10 @@
                 return showToast('Verwijder eerst de aan deze serie gekoppelde promoties en kortingscodes.', 'fa-triangle-exclamation');
             }
             if (!confirm(`Serie "${name}" verwijderen? De kunstwerken blijven bestaan en krijgen geen serie.`)) return;
-            const affected = artworks.filter(a => a.seriesName === name).map(a => a.id);
-            const { error } = await sbClient.from('artworks').update({ series_name: 'Overig' }).eq('series_name', name);
-            if (error) return showToast('Serie niet verwijderd: ' + error.message, 'fa-triangle-exclamation');
-            if (await saveSeriesCatalog(seriesCatalog.filter(t => t !== name))) {
-                await loadArtworksFromSupabase();
+            const assignments = { ...seriesAssignments };
+            for (const art of artworks) if (art.seriesName === name) assignments[String(art.id)] = 'Overig';
+            if (await saveSeriesCatalog(seriesCatalog.filter(t => t !== name), assignments)) {
                 showToast('Serie verwijderd. Kunstwerken behouden.', 'fa-check');
-            } else if (affected.length) {
-                await sbClient.from('artworks').update({ series_name: name }).in('id', affected);
-                await loadArtworksFromSupabase();
             }
         }
 
@@ -1820,7 +1912,8 @@
                         id: row.id,
                         title: row.title,
                         category: resolveArtworkSeries(row),
-                        seriesName: row.series_name ?? inferCategory(row.title),
+                        baseSeriesName: row.series_name ?? inferCategory(row.title),
+                        seriesName: assignedSeries(row.id, row.series_name ?? inferCategory(row.title)),
                         svgType: inferSvgType(row.title),
                         description: row.description || 'Origineel handgespoten b-art kunstwerk.',
                         dimensions: row.dimensions || '50 x 70 cm',
@@ -2037,6 +2130,7 @@
         function openArtworkModal(id) {
             const art = artworks.find(a => String(a.id) === String(id));
             if (!art) return;
+            void recordArtworkView(art.id);
             const badge = getStatusBadge(art.status);
             const cartItem = cart.find(c => String(c.id) === String(art.id));
             const frameState = getEffectiveFrameState(art, cartItem ? Boolean(cartItem.hasFrame) : false);
@@ -3097,39 +3191,41 @@
             e.preventDefault();
             if (!isOwnerSignedIn()) return;
             const id = document.getElementById('edit-art-id').value;
+            const art = artworks.find(item => String(item.id) === String(id));
+            if (!art) return showToast('Kunstwerk niet gevonden.', 'fa-triangle-exclamation');
             const newStatus = document.getElementById('edit-art-status').value;
-            const frameMode = document.getElementById('edit-art-frame-mode')?.value || 'without_frame';
-            const frameText = frameMode === 'with_frame'
-                ? 'Met kader'
-                : frameMode === 'choice'
-                    ? `Te kiezen (+€${formatEuro(framePriceEuro)})`
-                    : 'Zonder kader';
-
-            const payload = {
+            const newSeries = document.getElementById('edit-art-series').value || 'Overig';
+            const fields = {
                 title: document.getElementById('edit-art-title').value.trim(),
-                series_name: document.getElementById('edit-art-series').value || 'Overig',
                 price: Math.max(0, Number(document.getElementById('edit-art-price').value) || 0),
                 status: newStatus,
                 dimensions: document.getElementById('edit-art-dimensions').value.trim() || '50 x 70 cm',
                 technique: document.getElementById('edit-art-technique').value.trim() || 'Airbrush',
-                frame_info: frameText,
                 description: document.getElementById('edit-art-description').value.trim()
             };
-
-            const { error } = await sbClient.from('artworks').update(payload).eq('id', id);
-            if (error) {
-                showToast('Kon wijzigingen niet opslaan.', 'fa-triangle-exclamation');
-                return;
+            const payload = Object.fromEntries(Object.entries(fields).filter(([k,v]) => String(art[k] ?? '') !== String(v)));
+            try {
+                if (Object.keys(payload).length) {
+                    const { data, error } = await sbClient.from('artworks').update(payload).eq('id', id).select('id').maybeSingle();
+                    if (error) throw error;
+                    if (!data) throw new Error('Geen kunstwerk bijgewerkt. Controleer de beheerrechten.');
+                }
+                if (newSeries !== art.category || Object.hasOwn(payload, 'title')) {
+                    if (!await saveArtworkSeries(id, newSeries)) {
+                        return;
+                    }
+                }
+                if (newStatus !== 'Beschikbaar') {
+                    cart = cart.filter(c => String(c.id) !== String(id));
+                    saveCartStorage();
+                }
+                closeEditArtworkModal();
+                await loadArtworksFromSupabase();
+                showToast('Kunstwerk bijgewerkt!', 'fa-check-circle');
+            } catch (error) {
+                console.error('Kunstwerk wijzigen mislukt:', error);
+                showToast('Kon wijzigingen niet opslaan: ' + (error?.message || 'Onbekende fout'), 'fa-triangle-exclamation');
             }
-
-            if (newStatus !== 'Beschikbaar') {
-                cart = cart.filter(c => String(c.id) !== String(id));
-                saveCartStorage();
-            }
-
-            closeEditArtworkModal();
-            await loadArtworksFromSupabase();
-            showToast('Kunstwerk bijgewerkt!', 'fa-check-circle');
         }
 
         async function uploadFileToStorage(file) {
@@ -3201,7 +3297,6 @@
                 const descValue = (document.getElementById('new-description')?.value || '').trim();
                 const payload = {
                     title: document.getElementById('new-title').value.trim(),
-                    series_name: document.getElementById('new-category').value || 'Overig',
                     dimensions: document.getElementById('new-dimensions').value.trim() || '50 x 70 cm',
                     technique: document.getElementById('new-technique').value.trim() || 'Airbrush',
                     frame_info: frameText,
@@ -3212,13 +3307,21 @@
                 if (descValue) {
                     payload.description = descValue;
                 }
-                const { error } = await sbClient.from('artworks').insert(payload);
+                const selectedSeries = document.getElementById('new-category').value || 'Overig';
+                const { data, error } = await sbClient.from('artworks').insert(payload).select('id').single();
                 if (error) throw error;
+                const seriesSaved = await saveArtworkSeries(data.id, selectedSeries);
                 e.target.reset();
+                if (!seriesSaved) {
+                    await loadArtworksFromSupabase();
+                    showToast('Kunstwerk toegevoegd, maar de serie kon niet worden opgeslagen. Pas de serie aan via Beheer.', 'fa-triangle-exclamation');
+                    return;
+                }
                 await loadArtworksFromSupabase();
                 showToast(`"${payload.title}" toegevoegd!`, 'fa-plus-circle');
             } catch (err) {
-                showToast('Toevoegen mislukt.', 'fa-triangle-exclamation');
+                console.error('Kunstwerk toevoegen mislukt:', err);
+                showToast('Toevoegen mislukt: ' + (err?.message || 'Onbekende fout'), 'fa-triangle-exclamation');
             }
         }
 
@@ -3302,3 +3405,6 @@
     </script>
 </body>
 </html>
+
+
+

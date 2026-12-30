@@ -1965,6 +1965,7 @@
         }
 
         function navigate(page) {
+            if (page !== 'winkelwagen') removeCheckoutCaptcha();
             document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
             const target = document.getElementById('view-' + page);
             if (target) target.classList.add('active');
@@ -2389,7 +2390,75 @@
             `;
         }
 
+        // Turnstile is loaded only when a visitor opens a non-empty cart.
+        const TURNSTILE_SITE_KEY = '0x4AAAAAAHJjHeQrpOoe25G1';
+        let captchaScriptPromise = null;
+        let captchaWidget = null;
+        let captchaGeneration = 0;
+
+        function loadCheckoutCaptcha() {
+            if (window.turnstile) return Promise.resolve(window.turnstile);
+            if (!captchaScriptPromise) {
+                captchaScriptPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+                    script.async = true;
+                    script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile unavailable'));
+                    script.onerror = () => reject(new Error('Turnstile unavailable'));
+                    document.head.appendChild(script);
+                }).catch(err => { captchaScriptPromise = null; throw err; });
+            }
+            return captchaScriptPromise;
+        }
+
+        function removeCheckoutCaptcha() {
+            captchaGeneration++;
+            if (captchaWidget !== null && window.turnstile) {
+                try { window.turnstile.remove(captchaWidget); } catch (_) {}
+            }
+            captchaWidget = null;
+        }
+
+        function setCaptchaStatus(message, ready = false) {
+            const status = document.getElementById('checkout-captcha-status');
+            const btn = document.getElementById('submit-order-btn');
+            if (status) status.textContent = message;
+            if (btn) btn.disabled = !ready || checkoutPending;
+        }
+
+        async function mountCheckoutCaptcha() {
+            const host = document.getElementById('checkout-captcha');
+            if (!host || !document.getElementById('view-winkelwagen')?.classList.contains('active')) return;
+            const generation = captchaGeneration;
+            try {
+                const api = await loadCheckoutCaptcha();
+                if (generation !== captchaGeneration || !host.isConnected || captchaWidget !== null) return;
+                const current = () => generation === captchaGeneration && host.isConnected;
+                captchaWidget = api.render(host, {
+                    sitekey: TURNSTILE_SITE_KEY,
+                    action: 'bart_checkout',
+                    theme: 'dark',
+                    size: 'flexible',
+                    language: 'nl',
+                    callback: () => { if (current()) setCaptchaStatus('Beveiligingscontrole voltooid.', true); },
+                    'expired-callback': () => { if (current()) setCaptchaStatus('Beveiligingscontrole verlopen. Wacht op een nieuwe controle.'); },
+                    'error-callback': () => { if (current()) setCaptchaStatus('Beveiligingscontrole mislukt. Vernieuw de pagina indien nodig.'); },
+                    'timeout-callback': () => { if (current()) setCaptchaStatus('Beveiligingscontrole duurt te lang. Probeer opnieuw.'); }
+                });
+            } catch (_) {
+                if (generation === captchaGeneration) setCaptchaStatus('Beveiligingscontrole niet bereikbaar. Controleer je verbinding of vernieuw de pagina.');
+            }
+        }
+
+        function resetCheckoutCaptcha() {
+            if (captchaWidget === null) return;
+            setCaptchaStatus('Beveiligingscontrole wordt vernieuwd…');
+            try { window.turnstile.reset(captchaWidget); }
+            catch (_) { removeCheckoutCaptcha(); void mountCheckoutCaptcha(); }
+        }
+
         function renderCart() {
+            removeCheckoutCaptcha();
             const container = document.getElementById('cart-container');
             const bannerHtml = renderSubmittedOrdersBanner();
 
@@ -2511,12 +2580,17 @@
                             ${codeDiscountAmount > 0 ? `<div class="flex justify-between text-emerald-400"><span>Kortingscode (${escapeHtml(activeCodeObj.code)})</span><span>-€${formatEuro(codeDiscountAmount)}</span></div>` : ''}
                             <div class="flex justify-between text-white font-bold pt-1"><span>Totaalprijs</span><span>€${formatEuro(totalAfterCode)}</span></div>
                         </div>
-                        <button type="submit" id="submit-order-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-magenta via-bart-red to-bart-orange text-white font-bold hover:opacity-95 transition-opacity">
+                        <div class="space-y-2" aria-label="Beveiligingscontrole">
+                            <div id="checkout-captcha"></div>
+                            <p id="checkout-captcha-status" class="text-xs text-gray-400" role="status" aria-live="polite">Beveiligingscontrole wordt geladen…</p>
+                        </div>
+                        <button type="submit" id="submit-order-btn" disabled class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bart-magenta via-bart-red to-bart-orange text-white font-bold hover:opacity-95 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
                             Aanvraag versturen
                         </button>
                     </form>
                 </div>
             `;
+            void mountCheckoutCaptcha();
         }
 
         let checkoutPending = false;
@@ -2538,10 +2612,16 @@
             const code = findValidDiscountCode(appliedDiscountCode);
             if (appliedDiscountCode && !code) return showToast('Controleer je kortingscode opnieuw.', 'fa-triangle-exclamation');
             const expected = Object.fromEntries(entries.map(art => [String(art.id), applyDiscountToAmount(getArtworkEffectivePrice(art, true), code, art.category)]));
+            let token = '';
+            try { if (captchaWidget !== null) token = window.turnstile.getResponse(captchaWidget) || ''; } catch (_) {}
+            if (!token) return showToast('Voltooi eerst de beveiligingscontrole.', 'fa-triangle-exclamation');
             checkoutPending = true;
             if (btn) btn.disabled = true;
             try {
-                const { data, error } = await sbClient.rpc('bart_place_order', {
+                const response = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/bart-secure-checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLISHABLE_KEY },
+                    body: JSON.stringify({ turnstile_token: token, order: {
                     p_artwork_ids: entries.map(a => String(a.id)),
                     p_customer_name: customerName,
                     p_customer_email: customerEmail,
@@ -2549,8 +2629,15 @@
                     p_shipping_details: shipping,
                     p_discount_code: code?.code || '',
                     p_expected_prices: expected
+                    } })
                 });
-                if (error) throw error;
+                const result = await response.json();
+                if (!response.ok || result?.ok !== true) {
+                    const error = new Error(typeof result?.message === 'string' ? result.message : 'De aanvraag kon niet worden bevestigd.');
+                    error.code = 'CHECKOUT_REJECTED';
+                    throw error;
+                }
+                const data = result.orders;
                 if (!Array.isArray(data) || data.length !== entries.length) throw new Error('Onverwacht antwoord. Neem contact op met b-art voor je opnieuw bestelt.');
                 // No customer records or price/status values are written directly by the client.
                 lastSubmittedOrders = data.map(row => ({ ...row, customer_name: customerName, customer_email: customerEmail }));
@@ -2564,12 +2651,12 @@
                 showToast('Aanvraag geplaatst! Controleer je inbox en spammap op onze bevestiging.', 'fa-circle-check');
                 if (isOwnerSignedIn()) await loadOrdersAdmin(false);
             } catch (err) {
-                console.error('Aanvraag verwerken mislukt:', err);
-                const message = err?.code === 'P0001' ? err.message : 'De aanvraag kon niet worden bevestigd. Neem bij twijfel contact op voordat je opnieuw bestelt.';
+                console.error('Aanvraag verwerken mislukt.');
+                const message = err?.code === 'CHECKOUT_REJECTED' ? err.message : 'De aanvraag kon niet worden bevestigd. Neem bij twijfel contact op voordat je opnieuw bestelt.';
                 showToast(message, 'fa-triangle-exclamation');
             } finally {
                 checkoutPending = false;
-                if (btn) btn.disabled = false;
+                resetCheckoutCaptcha();
             }
         }
 

@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<!-- b-art v6.2: kaderopties en duidelijke checkout-foutmelding -->
+<!-- b-art v6.3: meerdere foto’s per kunstwerk, hoofdafbeelding en detailgalerij -->
 <html lang="nl" class="dark scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -543,7 +543,7 @@
                                             <th class="px-5 py-3">Serie</th>
                                             <th class="px-5 py-3">Prijs (€)</th>
                                             <th class="px-5 py-3">Status</th>
-                                            <th class="px-5 py-3">Eigen foto</th>
+                                            <th class="px-5 py-3">Foto’s</th>
                                             <th class="px-5 py-3 text-right">Bewerkingen</th>
                                         </tr>
                                     </thead>
@@ -571,7 +571,13 @@
                                     <option value="choice">Kader optioneel (klant kiest)</option>
                                 </select>
                                 <input type="text" id="new-description" placeholder="Beschrijving (optioneel)" class="px-4 py-2.5 rounded-xl bg-bart-surface border border-bart-border text-sm text-white">
-                                <input type="file" id="new-photo-file" accept="image/*" class="px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold sm:col-span-2 lg:col-span-3">
+                                <div class="sm:col-span-2 lg:col-span-4 space-y-3">
+                                    <label for="new-photo-file" class="block text-sm font-bold text-white">Foto’s toevoegen</label>
+                                    <p class="text-xs text-gray-400">Selecteer maximaal 10 foto’s (JPG, PNG, WebP, GIF of AVIF; maximaal 10 MB per foto). De eerste foto is de hoofdafbeelding.</p>
+                                    <input type="file" id="new-photo-file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple onchange="stageArtworkPhotos('new', event)" class="w-full px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold">
+                                    <div id="new-photo-preview" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
+                                    <p id="new-photo-status" role="status" class="text-xs text-gray-400"></p>
+                                </div>
                                 <button type="submit" class="px-6 py-2.5 rounded-xl bg-bart-orange text-white font-bold text-sm hover:opacity-90 transition-opacity">
                                     Toevoegen
                                 </button>
@@ -790,8 +796,12 @@
             <i class="fa-solid fa-xmark text-lg"></i>
         </button>
         <div id="fullscreen-photo-stage" class="max-w-5xl max-h-[88vh] w-full h-full flex flex-col items-center justify-center gap-3" onclick="event.stopPropagation()">
-            <div id="fullscreen-photo-frame" class="h-full max-h-[80vh] aspect-[3/4] bg-[#111116] p-3 rounded-xl border-[8px] border-[#272738] shadow-2xl overflow-hidden flex items-center justify-center"></div>
+            <div id="fullscreen-photo-frame" class="w-full flex-1 min-h-0 max-h-[78vh] bg-[#111116] p-3 rounded-xl border-[8px] border-[#272738] shadow-2xl overflow-hidden flex items-center justify-center"></div>
             <p id="fullscreen-photo-caption" class="text-sm text-gray-300 font-medium text-center"></p>
+            <div id="fullscreen-photo-controls" class="hidden flex items-center gap-3">
+                <button type="button" onclick="stepFullscreenPhoto(-1)" class="px-4 py-2 rounded-xl bg-bart-card border border-bart-border text-white text-sm"><i class="fa-solid fa-chevron-left mr-2"></i>Vorige</button>
+                <button type="button" onclick="stepFullscreenPhoto(1)" class="px-4 py-2 rounded-xl bg-bart-card border border-bart-border text-white text-sm">Volgende<i class="fa-solid fa-chevron-right ml-2"></i></button>
+            </div>
         </div>
     </div>
 
@@ -847,6 +857,13 @@
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Beschrijving</label>
                     <textarea id="edit-art-description" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-bart-surface border border-bart-border text-sm text-white"></textarea>
+                </div>
+                <div class="space-y-3 border-t border-bart-border pt-4">
+                    <label for="edit-photo-file" class="block text-sm font-bold text-white">Foto’s beheren</label>
+                    <p class="text-xs text-gray-400">Voeg extra foto’s toe, verwijder een foto uit de galerij of kies een andere hoofdfoto. Maximaal 10 foto’s.</p>
+                    <input type="file" id="edit-photo-file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onchange="stageArtworkPhotos('edit', event)" class="w-full px-3 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs text-gray-400 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-bart-turquoise/20 file:text-bart-turquoise file:font-semibold">
+                    <div id="edit-photo-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                    <p id="edit-photo-status" role="status" class="text-xs text-gray-400"></p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditArtworkModal()" class="px-4 py-2 rounded-xl bg-bart-surface border border-bart-border text-xs font-semibold text-gray-300">Annuleren</button>
@@ -1991,7 +2008,8 @@
                         frame: frameLabel,
                         price: Number(row.price) || 0,
                         status: row.status || 'Beschikbaar',
-                        image: row.image_url || ''
+                        image: normalizeArtworkPhotos(row.image_url, row.image_urls)[0] || '',
+                        images: normalizeArtworkPhotos(row.image_url, row.image_urls)
                     };
                 });
                 const availableIds = new Set(artworks.filter(a => a.status === 'Beschikbaar').map(a => String(a.id)));
@@ -2010,9 +2028,25 @@
             }
         }
 
-        function getArtworkVisual(art) {
-            if (art.image && art.image.trim() !== '') {
-                return `<img src="${escapeHtml(art.image)}" alt="${escapeHtml(art.title)}" class="w-full h-full object-cover">`;
+        const MAX_ARTWORK_PHOTOS = 10;
+        const MAX_ARTWORK_PHOTO_BYTES = 10 * 1024 * 1024;
+        const ARTWORK_PHOTO_TYPES = new Map([
+            ['image/jpeg','jpg'], ['image/png','png'], ['image/webp','webp'],
+            ['image/gif','gif'], ['image/avif','avif']
+        ]);
+        function normalizeArtworkPhotos(primary, images) {
+            const values = [primary, ...(Array.isArray(images) ? images : [])];
+            return [...new Set(values.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))].slice(0, MAX_ARTWORK_PHOTOS);
+        }
+
+        function getArtworkPhotos(art) {
+            return normalizeArtworkPhotos(art?.image, art?.images);
+        }
+
+        function getArtworkVisual(art, index = 0, contain = false) {
+            const image = getArtworkPhotos(art)[index];
+            if (image) {
+                return `<img src="${escapeHtml(image)}" alt="${escapeHtml(art.title)}" class="w-full h-full ${contain ? 'object-contain' : 'object-cover'}" decoding="async">`;
             }
             return getArtworkSVG(art.svgType);
         }
@@ -2075,6 +2109,7 @@
                         </div>
                         <span class="absolute top-4 left-4 px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${badge.cls}">${badge.text}</span>
                         ${promo ? `<span class="absolute top-4 right-4 px-2.5 py-1 rounded-full text-[10px] font-bold bg-bart-orange text-bart-bg shadow-lg">${escapeHtml(formatDiscountValue(promo.type, promo.value))}</span>` : ''}
+                        ${getArtworkPhotos(art).length > 1 ? `<span class="absolute bottom-4 right-4 px-2.5 py-1 rounded-full bg-black/75 text-white text-[11px] font-semibold"><i class="fa-solid fa-images mr-1"></i>${getArtworkPhotos(art).length} foto’s</span>` : ''}
                     </div>
                     <div class="pt-3.5 px-1 flex flex-col flex-grow">
                         <div class="flex items-start justify-between gap-2">
@@ -2195,9 +2230,12 @@
             }
         }
 
+        let modalPhotoId = null, modalPhotoIndex = 0;
         function openArtworkModal(id) {
             const art = artworks.find(a => String(a.id) === String(id));
             if (!art) return;
+            modalPhotoId = String(art.id);
+            modalPhotoIndex = 0;
             void recordArtworkView(art.id);
             const badge = getStatusBadge(art.status);
             const cartItem = cart.find(c => String(c.id) === String(art.id));
@@ -2209,12 +2247,16 @@
             document.getElementById('artwork-modal-content').innerHTML = `
                 <div class="grid md:grid-cols-2">
                     <div class="bg-[#0e0e13] p-6 sm:p-8 flex flex-col items-center justify-center relative">
-                        <div onclick="openFullscreenPhoto('${art.id}')" title="Klik voor fullscreen" class="group w-full max-w-[320px] aspect-[3/4] bg-[#111116] p-2.5 rounded-lg border-[8px] border-[#272738] shadow-2xl cursor-zoom-in relative overflow-hidden">
-                            ${getArtworkVisual(art)}
-                            <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-semibold flex items-center gap-1.5">
-                                <i class="fa-solid fa-expand"></i> Fullscreen
-                            </span>
+                        <div class="w-full max-w-[380px] relative">
+                            <button type="button" onclick="openFullscreenPhoto(modalPhotoId, modalPhotoIndex)" title="Klik voor fullscreen" class="group block w-full aspect-[3/4] bg-[#111116] p-2.5 rounded-lg border-[8px] border-[#272738] shadow-2xl cursor-zoom-in relative overflow-hidden">
+                                <div id="modal-photo-image" class="h-full w-full">${getArtworkVisual(art, 0, true)}</div>
+                                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-semibold flex items-center gap-1.5"><i class="fa-solid fa-expand"></i> Fullscreen</span>
+                            </button>
+                            ${getArtworkPhotos(art).length > 1 ? `
+                                <button type="button" aria-label="Vorige foto" onclick="stepArtworkPhoto(-1)" class="absolute top-1/2 -translate-y-1/2 left-2 w-10 h-10 rounded-full bg-black/70 text-white"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button type="button" aria-label="Volgende foto" onclick="stepArtworkPhoto(1)" class="absolute top-1/2 -translate-y-1/2 right-2 w-10 h-10 rounded-full bg-black/70 text-white"><i class="fa-solid fa-chevron-right"></i></button>` : ''}
                         </div>
+                        <div id="modal-photo-controls" class="w-full max-w-[380px]"></div>
                         <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}">${badge.text}</span>
                     </div>
                     <div class="p-6 sm:p-8 flex flex-col justify-between relative">
@@ -2263,10 +2305,32 @@
             const modalEl = document.getElementById('artwork-modal');
             modalEl.classList.remove('hidden');
             modalEl.scrollTop = 0;
+            selectArtworkPhoto(0);
             syncBodyScrollLock();
         }
 
-        function openFullscreenPhoto(id) {
+        function selectArtworkPhoto(index) {
+            const art = artworks.find(a => String(a.id) === modalPhotoId);
+            if (!art) return;
+            const photos = getArtworkPhotos(art);
+            modalPhotoIndex = photos.length ? (index % photos.length + photos.length) % photos.length : 0;
+            const target = document.getElementById('modal-photo-image');
+            if (target) target.innerHTML = getArtworkVisual(art, modalPhotoIndex, true);
+            const controls = document.getElementById('modal-photo-controls');
+            if (!controls) return;
+            controls.innerHTML = photos.length > 1 ? `
+                <p class="text-xs text-gray-400 text-center mt-3" aria-live="polite">Foto ${modalPhotoIndex + 1} van ${photos.length}</p>
+                <div class="flex gap-2 overflow-x-auto mt-2 pb-2">
+                    ${photos.map((url,i) => `<button type="button" aria-label="Bekijk foto ${i+1}" aria-pressed="${i===modalPhotoIndex}" onclick="selectArtworkPhoto(${i})" class="w-16 h-16 shrink-0 rounded-lg overflow-hidden border-2 ${i===modalPhotoIndex ? 'border-bart-turquoise' : 'border-bart-border'}"><img src="${escapeHtml(url)}" alt="" class="w-full h-full object-cover" loading="lazy"></button>`).join('')}
+                </div>` : '';
+        }
+
+        function stepArtworkPhoto(delta) {
+            selectArtworkPhoto(modalPhotoIndex + delta);
+        }
+
+        let fullscreenPhotoId = null, fullscreenPhotoIndex = 0;
+        function openFullscreenPhoto(id, index = 0) {
             const art = artworks.find(a => String(a.id) === String(id));
             if (!art) return;
             const frameEl = document.getElementById('fullscreen-photo-frame');
@@ -2274,12 +2338,27 @@
             const modalEl = document.getElementById('fullscreen-photo-modal');
             if (!frameEl || !modalEl) return;
 
-            frameEl.innerHTML = getArtworkVisual(art);
-            if (captionEl) {
-                captionEl.textContent = `${art.title} • ${art.dimensions} • Klik naast het werk of op × om te sluiten`;
-            }
+            fullscreenPhotoId = String(art.id);
+            fullscreenPhotoIndex = index;
+            renderFullscreenPhoto();
             modalEl.classList.remove('hidden');
             syncBodyScrollLock();
+        }
+
+        function renderFullscreenPhoto() {
+            const art = artworks.find(a => String(a.id) === fullscreenPhotoId);
+            if (!art) return;
+            const photos = getArtworkPhotos(art);
+            fullscreenPhotoIndex = photos.length ? (fullscreenPhotoIndex % photos.length + photos.length) % photos.length : 0;
+            document.getElementById('fullscreen-photo-frame').innerHTML = getArtworkVisual(art, fullscreenPhotoIndex, true);
+            document.getElementById('fullscreen-photo-caption').textContent = art.title + (photos.length > 1 ? ` • Foto ${fullscreenPhotoIndex+1} van ${photos.length}` : '');
+            document.getElementById('fullscreen-photo-controls').classList.toggle('hidden', photos.length < 2);
+        }
+
+        function stepFullscreenPhoto(delta) {
+            fullscreenPhotoIndex += delta;
+            renderFullscreenPhoto();
+            if (modalPhotoId === fullscreenPhotoId) selectArtworkPhoto(fullscreenPhotoIndex);
         }
 
         function closeFullscreenPhoto() {
@@ -2289,6 +2368,16 @@
         }
 
         document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                const delta = e.key === 'ArrowLeft' ? -1 : 1;
+                if (!document.getElementById('fullscreen-photo-modal').classList.contains('hidden')) {
+                    e.preventDefault(); stepFullscreenPhoto(delta); return;
+                }
+                if (!document.getElementById('artwork-modal').classList.contains('hidden') &&
+                    !['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)) {
+                    e.preventDefault(); stepArtworkPhoto(delta); return;
+                }
+            }
             if (e.key !== 'Escape') return;
             const orderModal = document.getElementById('order-detail-modal');
             if (orderModal && !orderModal.classList.contains('hidden')) {
@@ -3362,7 +3451,9 @@
 
         async function logoutAdmin() {
             // Prevent a pending enrollment or verification from restoring the UI after logout.
-            if (adminMfaBusy) return;
+            if (adminMfaBusy || photoSaveBusy.new || photoSaveBusy.edit) return;
+            resetPhotoStage('new');
+            closeEditArtworkModal(true);
             revokeLocalAdminSession();
             setAdminMfaBusy(true);
             try {
@@ -3439,10 +3530,9 @@
                         </select>
                     </td>
                     <td class="px-5 py-3.5">
-                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bart-surface border border-bart-border text-xs text-bart-turquoise hover:border-bart-turquoise/60">
-                            <i class="fa-solid fa-upload"></i> Upload foto
-                            <input type="file" accept="image/*" class="hidden" onchange="uploadArtworkPhoto('${art.id}', event)">
-                        </label>
+                        <button type="button" onclick="openEditArtworkModal('${art.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bart-surface border border-bart-border text-xs text-bart-turquoise hover:border-bart-turquoise/60">
+                            <i class="fa-solid fa-images"></i> ${getArtworkPhotos(art).length} foto’s beheren
+                        </button>
                     </td>
                     <td class="px-5 py-3.5 text-right space-x-2">
                         <button type="button" onclick="openEditArtworkModal('${art.id}')" class="p-2 text-gray-400 hover:text-bart-turquoise transition-colors" title="Gegevens bewerken">
@@ -3458,7 +3548,7 @@
         }
 
         function openEditArtworkModal(id) {
-            if (!isOwnerSignedIn()) return;
+            if (!isOwnerSignedIn() || photoSaveBusy.edit) return;
             const art = artworks.find(a => String(a.id) === String(id));
             if (!art) return;
             document.getElementById('edit-art-id').value = art.id;
@@ -3471,20 +3561,25 @@
             updateSeriesSelects();
             document.getElementById('edit-art-series').value = art.category;
             document.getElementById('edit-art-description').value = art.description;
+            resetPhotoStage('edit', getArtworkPhotos(art));
+            editPhotosChanged = false;
             const modalEl = document.getElementById('edit-artwork-modal');
             modalEl.classList.remove('hidden');
             modalEl.scrollTop = 0;
             syncBodyScrollLock();
         }
 
-        function closeEditArtworkModal() {
+        function closeEditArtworkModal(force = false) {
+            if (photoSaveBusy.edit && !force) return;
             document.getElementById('edit-artwork-modal').classList.add('hidden');
+            resetPhotoStage('edit');
+            editPhotosChanged = false;
             syncBodyScrollLock();
         }
 
         async function saveArtworkEdit(e) {
             e.preventDefault();
-            if (!isOwnerSignedIn()) return;
+            if (!isOwnerSignedIn() || photoSaveBusy.edit) return;
             const id = document.getElementById('edit-art-id').value;
             const art = artworks.find(item => String(item.id) === String(id));
             if (!art) return showToast('Kunstwerk niet gevonden.', 'fa-triangle-exclamation');
@@ -3501,7 +3596,14 @@
             const payload = Object.fromEntries(Object.entries(fields).filter(([k,v]) => String(art[k] ?? '') !== String(v)));
             const newFrameMode = document.getElementById('edit-art-frame-mode').value;
             if (newFrameMode !== normalizeFrameMode(art)) payload.frame_info = frameInfoForMode(newFrameMode);
+            setPhotoSaveBusy('edit', true, e.target);
             try {
+                if (editPhotosChanged) {
+                    const urls = await uploadPhotoStage('edit');
+                    payload.image_url = urls[0] || '';
+                    payload.image_urls = urls;
+                }
+                if (!isOwnerSignedIn()) throw new Error('Log opnieuw in.');
                 if (Object.keys(payload).length) {
                     const { data, error } = await sbClient.from('artworks').update(payload).eq('id', id).select('id').maybeSingle();
                     if (error) throw error;
@@ -3516,19 +3618,100 @@
                     cart = cart.filter(c => String(c.id) !== String(id));
                     saveCartStorage();
                 }
-                closeEditArtworkModal();
+                closeEditArtworkModal(true);
                 await loadArtworksFromSupabase();
                 showToast('Kunstwerk bijgewerkt!', 'fa-check-circle');
             } catch (error) {
                 console.error('Kunstwerk wijzigen mislukt:', error);
                 showToast('Kon wijzigingen niet opslaan: ' + (error?.message || 'Onbekende fout'), 'fa-triangle-exclamation');
+            } finally { setPhotoSaveBusy('edit', false, e.target); }
+        }
+
+        const photoStages = { new: [], edit: [] };
+        const photoSaveBusy = { new: false, edit: false };
+        let editPhotosChanged = false;
+
+        function resetPhotoStage(mode, urls = []) {
+            for (const entry of photoStages[mode]) if (entry.preview) URL.revokeObjectURL(entry.preview);
+            photoStages[mode] = urls.map(url => ({ url }));
+            const input = document.getElementById(mode + '-photo-file');
+            if (input) input.value = '';
+            renderPhotoStage(mode);
+        }
+
+        function renderPhotoStage(mode) {
+            const container = document.getElementById(mode + '-photo-preview');
+            const status = document.getElementById(mode + '-photo-status');
+            if (!container) return;
+            const entries = photoStages[mode];
+            const disabled = photoSaveBusy[mode] ? 'disabled' : '';
+            container.innerHTML = entries.map((entry,i) => `
+                <div class="min-w-0 bg-bart-surface border ${i===0 ? 'border-bart-turquoise' : 'border-bart-border'} rounded-xl overflow-hidden">
+                    <img src="${escapeHtml(entry.preview || entry.url)}" alt="Foto ${i+1}" class="w-full aspect-square object-cover">
+                    <div class="p-2 space-y-1">
+                        <p class="text-xs font-semibold ${i===0 ? 'text-bart-turquoise':'text-gray-300'}">${i===0 ? 'Hoofdfoto' : 'Foto '+(i+1)}</p>
+                        ${i>0 ? `<button type="button" ${disabled} onclick="makeArtworkPhotoMain('${mode}',${i})" class="block text-xs text-bart-turquoise disabled:opacity-50">Maak hoofdfoto</button>` : ''}
+                        <button type="button" ${disabled} onclick="removeStagedPhoto('${mode}',${i})" class="text-xs text-bart-red disabled:opacity-50">Verwijderen</button>
+                    </div>
+                </div>`).join('');
+            if (status) status.textContent = `${entries.length} van ${MAX_ARTWORK_PHOTOS} foto’s geselecteerd.`;
+        }
+
+        function stageArtworkPhotos(mode, event) {
+            if (!isOwnerSignedIn() || photoSaveBusy[mode]) return;
+            const entries = photoStages[mode];
+            const files = Array.from(event.target.files || []);
+            event.target.value = '';
+            if (entries.length + files.length > MAX_ARTWORK_PHOTOS) return showToast('Maximaal 10 foto’s per kunstwerk.', 'fa-triangle-exclamation');
+            if (files.some(file => !ARTWORK_PHOTO_TYPES.has(file.type) || file.size < 1 || file.size > MAX_ARTWORK_PHOTO_BYTES))
+                return showToast('Gebruik JPG, PNG, WebP, GIF of AVIF (max. 10 MB per foto).', 'fa-triangle-exclamation');
+            for (const file of files) entries.push({ file, preview: URL.createObjectURL(file), url: '' });
+            if (mode === 'edit' && files.length) editPhotosChanged = true;
+            renderPhotoStage(mode);
+        }
+
+        function makeArtworkPhotoMain(mode, index) {
+            if (!isOwnerSignedIn() || photoSaveBusy[mode] || !photoStages[mode][index]) return;
+            photoStages[mode].unshift(photoStages[mode].splice(index,1)[0]);
+            if (mode === 'edit') editPhotosChanged = true;
+            renderPhotoStage(mode);
+        }
+
+        function removeStagedPhoto(mode, index) {
+            if (!isOwnerSignedIn() || photoSaveBusy[mode] || !photoStages[mode][index]) return;
+            const [entry] = photoStages[mode].splice(index,1);
+            if (entry.preview) URL.revokeObjectURL(entry.preview);
+            if (mode === 'edit') editPhotosChanged = true;
+            renderPhotoStage(mode);
+        }
+
+        function setPhotoSaveBusy(mode, busy, form) {
+            photoSaveBusy[mode] = busy;
+            const input = document.getElementById(mode + '-photo-file');
+            if (input) input.disabled = busy;
+            const submit = form?.querySelector('button[type="submit"]');
+            if (submit) submit.disabled = busy;
+            renderPhotoStage(mode);
+        }
+
+        async function uploadPhotoStage(mode) {
+            const entries = photoStages[mode];
+            const status = document.getElementById(mode + '-photo-status');
+            for (let i=0; i<entries.length; i++) {
+                if (!isOwnerSignedIn()) throw new Error('Log opnieuw in.');
+                if (status) status.textContent = `Foto ${i+1} van ${entries.length} verwerken…`;
+                if (!entries[i].url) entries[i].url = await uploadFileToStorage(entries[i].file);
             }
+            if (status) status.textContent = 'Foto’s opslaan…';
+            return entries.map(entry => entry.url);
         }
 
         async function uploadFileToStorage(file) {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const path = `${Date.now()}_${safeName}`;
-            const { error } = await sbClient.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
+            const extension = ARTWORK_PHOTO_TYPES.get(file?.type);
+            if (!extension || file.size < 1 || file.size > MAX_ARTWORK_PHOTO_BYTES)
+                throw new Error('Ongeldig fotobestand.');
+            const path = `${Date.now()}_${crypto.randomUUID()}.${extension}`;
+            const { error } = await sbClient.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false, contentType: file.type });
             if (error) throw error;
             const { data } = sbClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
             return data.publicUrl;
@@ -3561,30 +3744,14 @@
             showToast(`Status bijgewerkt naar "${newStatus}".`, 'fa-check-circle');
         }
 
-        async function uploadArtworkPhoto(id, event) {
-            if (!isOwnerSignedIn()) return;
-            const file = event.target.files[0];
-            if (!file) return;
-            try {
-                const publicUrl = await uploadFileToStorage(file);
-                const { error } = await sbClient.from('artworks').update({ image_url: publicUrl }).eq('id', id);
-                if (error) throw error;
-                await loadArtworksFromSupabase();
-                showToast('Foto geüpload en opgeslagen!', 'fa-image');
-            } catch (err) {
-                showToast('Upload mislukt.', 'fa-triangle-exclamation');
-            }
-        }
-
         async function addArtworkAdmin(e) {
             e.preventDefault();
-            if (!isOwnerSignedIn()) return;
-            const fileInput = document.getElementById('new-photo-file');
-            let imageUrl = '';
+            if (!isOwnerSignedIn() || photoSaveBusy.new) return;
+            const form = e.target;
+            setPhotoSaveBusy('new', true, form);
             try {
-                if (fileInput && fileInput.files[0]) {
-                    imageUrl = await uploadFileToStorage(fileInput.files[0]);
-                }
+                const imageUrls = await uploadPhotoStage('new');
+                if (!isOwnerSignedIn()) throw new Error('Log opnieuw in.');
                 const frameMode = document.getElementById('new-frame-mode')?.value || 'with_frame';
                 const frameText = frameInfoForMode(frameMode);
                 const descValue = (document.getElementById('new-description')?.value || '').trim();
@@ -3595,7 +3762,8 @@
                     frame_info: frameText,
                     price: Math.max(0, Number(document.getElementById('new-price').value) || 0),
                     status: document.getElementById('new-status').value,
-                    image_url: imageUrl
+                    image_url: imageUrls[0] || '',
+                    image_urls: imageUrls
                 };
                 if (descValue) {
                     payload.description = descValue;
@@ -3603,8 +3771,10 @@
                 const selectedSeries = document.getElementById('new-category').value || 'Overig';
                 const { data, error } = await sbClient.from('artworks').insert(payload).select('id').single();
                 if (error) throw error;
+                // The artwork insert is committed: clear the form before secondary series work.
+                form.reset();
+                resetPhotoStage('new');
                 const seriesSaved = await saveArtworkSeries(data.id, selectedSeries);
-                e.target.reset();
                 if (!seriesSaved) {
                     await loadArtworksFromSupabase();
                     showToast('Kunstwerk toegevoegd, maar de serie kon niet worden opgeslagen. Pas de serie aan via Beheer.', 'fa-triangle-exclamation');
@@ -3615,7 +3785,7 @@
             } catch (err) {
                 console.error('Kunstwerk toevoegen mislukt:', err);
                 showToast('Toevoegen mislukt: ' + (err?.message || 'Onbekende fout'), 'fa-triangle-exclamation');
-            }
+            } finally { setPhotoSaveBusy('new', false, form); }
         }
 
         async function deleteArtwork(id) {
